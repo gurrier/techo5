@@ -22,7 +22,7 @@ import (
 // A dashboard of Home Assistant's own, drawn card by card. A sections view's sections, and a masonry
 // view's cards, become the page's sections, laid out in columns the way Home Assistant lays them out.
 // The cards people use most are drawn in the house's theme: tiles, cards of rows, headings, text,
-// graphs, gauges and pictures. Stacks and grids are opened into the section they are in, and a card
+// graphs, gauges, pictures and QR codes. Stacks and grids are opened into the section they are in, and a card
 // the device does not know is a tile that says what it is, so nothing silently goes missing.
 //
 // A dashboard Home Assistant generates for itself (the default Overview, until somebody takes it
@@ -350,6 +350,9 @@ func (c *compiler) cardItself(card raw) node {
 
 	case kind == "weather-forecast":
 		return c.forecastCard(card)
+
+	case kind == "custom:qr-code-card":
+		return c.codeCard(card)
 
 	case kind == "gauge":
 		e := str(card, "entity")

@@ -22,7 +22,7 @@ import (
 // The drawn dashboard's layout: sections in columns, the way Home Assistant lays a sections view out,
 // each section going under whichever column is shortest so far, and each block of a section drawn as
 // Home Assistant draws its card - a tile, a card of rows with switches, text, a graph, a gauge, a
-// picture - in the colors of the house's own theme.
+// picture, a QR code - in the colors of the house's own theme.
 
 // Sizes, in the sizes the rest of the package is written in (a Show 5 in landscape).
 const (
@@ -143,6 +143,12 @@ func (r *paint) dashPage(v dashboard.Drawn, scroll int, adj dashAdjusting, area 
 	// as one picture, with its buttons placed on it as a picture-elements card's elements.
 	if p, ok := lonePicture(v); ok {
 		r.wholePage(p, area, pal)
+		return
+	}
+
+	// A view of one QR code is that code, as large as the screen takes it.
+	if c, ok := loneCode(v); ok {
+		r.codePage(c, area, pal)
 		return
 	}
 
@@ -343,6 +349,9 @@ func (r *paint) block(b dashboard.Block, x, y, w int, pal dashPal, adj dashAdjus
 
 	case b.Forecast != nil:
 		return r.forecastCard(*b.Forecast, x, y, w, pal, tiles)
+
+	case b.Code != nil:
+		return r.codeCard(*b.Code, x, y, w, pal)
 
 	case len(b.Marked) > 0:
 		return r.markedCard(b, x, y, w, pal)

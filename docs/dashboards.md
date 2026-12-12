@@ -323,6 +323,7 @@ else. The music plays through Home Assistant, as the media sheet's favorites do.
 | Mushroom template | A tile, with its templates rendered by Home Assistant |
 | Sensor, history graph, statistics graph, mini-graph-card, apexcharts-card | A graph of the recent history |
 | Gauge | A gauge, with its severity colors |
+| QR code (`custom:qr-code-card`) | A QR code for a phone's camera: a Wi-Fi network to join, an address, or any text ([A QR code](#a-qr-code-guest-wi-fi)) |
 | Picture entity (a camera), picture glance, picture | The picture; a camera updates every few seconds. A tap does what its `tap_action` says, such as opening a room's view. The only card of a view fills the screen, the whole picture shown, kept as sharp as the screen. A picture that won't load says so on its card and is tried again in 30 seconds, then less often; an image picked in Home Assistant's media browser (`media-source://`) is fetched through Home Assistant. An image follows its server's caching headers: `Cache-Control: no-store` or `no-cache` has it fetched again when the page next changes (every 2 seconds at most), `max-age` keeps it that long (up to 10 minutes), an `ETag` or `Last-Modified` is checked rather than fetched whole, and with none it is fetched every 10 minutes |
 | Picture elements | Its picture (`image` or `camera_image`) drawn whole, at its own shape; as the only card of a view it fills the screen. Each element is a tap where its `style` puts it, with `left` and `top` in % as the element's center, the way Home Assistant places it, and `width` and `height` in % when given. A `transform` replaces that centering, as in Home Assistant: `translate(x, y)`, `translateX(x)` and `translateY(y)` in % move it on their own axes, and a move in pixels counts as none. A tap does what the element's `tap_action` says; a service button runs its own `action` (or `service`) with its `data` and `target`. An icon shows its icon, in the style's `color` when it gives one; a state icon and a state label show their entity, the label's words on a see-through pill so they read on any picture; a service button shows its title. An image and a state badge are only their tap, the picture being what shows them. An element whose style makes it invisible (`opacity: 0`, a transparent `color` such as `transparent`, `#00000000` or `rgba(0, 0, 0, 0)`) is drawn as nothing and is still a tap; one with `display: none` or `visibility: hidden` is neither drawn nor a tap, as in Home Assistant. Conditional elements follow their conditions; custom elements, and ones placed in pixels or with `right` or `bottom` rather than `left` and `top`, are left out. A picture up to 4096 by 4096 is shown (a 16-bit PNG up to about 2900 by 2900); one larger, or one that won't load, says so, and its elements are still placed and tapped |
 | Any card whose `tap_action` has a `confirmation` | Shown, but a tap does nothing: there is no way to ask first on the device, so it is not done on one tap |
@@ -396,6 +397,53 @@ color: red
 
 For a pop-up that needs no dashboard, see
 [Reading it from across the room](actions.md#reading-it-from-across-the-room).
+
+### A QR code: guest Wi-Fi
+
+A QR code card puts a code on the dashboard for a phone's camera to read. For a Wi-Fi network, a
+guest points their phone at the screen and joins, with no password to spell out:
+
+```yaml
+type: custom:qr-code-card
+source: wifi
+title: Guest Wi-Fi
+auth_type: WPA
+ssid: My guest network
+password: the-guest-password
+```
+
+In Home Assistant's dashboard editor, add a **Manual** card and paste that in. The device draws the
+code itself, black on white whatever your theme, with the network's name under it.
+
+- `auth_type` is `WPA` (for WPA2 and WPA3 networks too), `WEP`, or `nopass` for an open network,
+  which needs no `password`. Add `is_hidden: true` for a network that doesn't broadcast its name.
+- `ssid` and `password` can each be read from an entity instead of written on the card, from its
+  state or one of its attributes. The code then follows a guest password that Home Assistant changes:
+
+  ```yaml
+  password:
+    entity: input_text.guest_wifi_password
+  ```
+
+  ```yaml
+  ssid:
+    entity: sensor.guest_network
+    attribute: ssid
+  ```
+
+- `source: text` with `text:` makes a code of an address or any other words, and `source: entity`
+  with `entity:` a code of that entity's state. Up to about 500 characters: more makes a code too fine to
+  read off the screen.
+- The only card of a view, the code fills the screen, with its title and the network's name beside
+  it (over and under it on the Spot), to be read from where a guest stands. A button that navigates
+  to that view makes "show the Wi-Fi code" one tap.
+
+The card is the [QR Code Generator card](https://github.com/igor-panteleev/lovelace-qr-code-card)
+from HACS, written the same way. The device needs nothing installed to draw it. In a browser the same
+dashboard shows the code only with that card installed, and an error card in its place without.
+
+The password is in the dashboard's configuration, which everyone who can open the dashboard can
+read, and the code is on the screen for anyone in the room. Use it for a guest network, not your own.
 
 ### A dashboard for the screen
 

@@ -249,3 +249,44 @@ func TestRoundTripMatchesPortalJoinCode(t *testing.T) {
 		}
 	}
 }
+
+// Share writes what Parse reads: a name and a passphrase with every character that would end a field
+// in them come back as they were, an open network carries no passphrase, and a hidden one says so.
+func TestShareRoundTrips(t *testing.T) {
+	cases := []struct {
+		ssid, pass, auth string
+		hidden           bool
+	}{
+		{"Guests", "eightchar", TypeWPA, false},
+		{`Name;With:Special,"Chars"\`, `Pass;With:Special,"Chars"\`, TypeWPA, true},
+		{`EndsWithBackslash\`, `AlsoEndsWithBackslash\\`, TypeWPA, false},
+		{"Café Wi-Fi", "pässwörd!@#", TypeWPA, false},
+		{"Open house", "", TypeOpen, false},
+		{"Open house", "", "", true},
+	}
+	for _, tc := range cases {
+		raw := Share(tc.ssid, tc.pass, tc.auth, tc.hidden)
+		got, err := Parse(raw)
+		if err != nil {
+			t.Fatalf("Parse(%q) err = %v", raw, err)
+		}
+		wantType := TypeWPA
+		if tc.pass == "" {
+			wantType = TypeOpen
+		}
+		if got.SSID != tc.ssid || got.Passphrase != tc.pass || got.Type != wantType || got.Hidden != tc.hidden {
+			t.Errorf("round-trip %+v via %q -> %+v", tc, raw, got)
+		}
+	}
+	if got, want := Share("Guests", "eightchar", TypeWPA, false), "WIFI:T:WPA;S:Guests;P:eightchar;;"; got != want {
+		t.Errorf("Share = %q, want %q", got, want)
+	}
+	// An open network's code has no passphrase in it, whatever was given.
+	if got, want := Share("Guests", "ignored", TypeOpen, false), "WIFI:T:nopass;S:Guests;;"; got != want {
+		t.Errorf("open Share = %q, want %q", got, want)
+	}
+	// A WEP network is written as one, for the phone reading it; this device's Parse refuses it.
+	if _, err := Parse(Share("Old", "abcde", "WEP", false)); err != ErrWEP {
+		t.Errorf("a WEP share parsed with err %v, want ErrWEP", err)
+	}
+}

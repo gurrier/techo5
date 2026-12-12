@@ -23,7 +23,7 @@ import (
 )
 
 // A drawn dashboard is sections laid out in columns, as Home Assistant lays out its own, each a stack
-// of blocks: headings, grids of tiles, cards of rows, text, graphs, gauges, pictures. It is built from
+// of blocks: headings, grids of tiles, cards of rows, text, graphs, gauges, pictures, codes. It is built from
 // what Home Assistant says and rebuilt whenever any of it changes. Where it comes from is a source: the
 // Rooms dashboard, or one of Home Assistant's own dashboards read card by card.
 
@@ -86,8 +86,8 @@ type Action struct {
 	View    string         // a dashboard view to go to instead, as a path: "home-refresh/climate"
 }
 
-// Block is one piece of a section: one of a heading, tiles, a card of rows, text, a graph, a gauge
-// or a picture. Title is a card's own title, drawn inside it.
+// Block is one piece of a section: one of a heading, tiles, a card of rows, text, a graph, a gauge,
+// a picture or a QR code. Title is a card's own title, drawn inside it.
 type Block struct {
 	Heading string // a heading, with Right at its other end
 	Right   string
@@ -104,6 +104,8 @@ type Block struct {
 	// Forecast is a weather forecast card: the weather now and the days to come (#758).
 	Forecast *Forecast
 	Picture  *Picture
+	// Code is a QR code card: something for a phone's camera to read off the screen.
+	Code *Code
 	// Pictures is a gallery: a grid of nothing but pictures, laid out abreast as Columns asks, each
 	// picture a tap of its own.
 	Pictures []Picture
@@ -204,6 +206,17 @@ type Gauge struct {
 	Name, Value string
 	Frac        float64 // 0 to 1 along the arc
 	Severity    string  // green, yellow, red, or empty for the accent
+}
+
+// Code is a QR code card: a Wi-Fi network for a guest's phone to join, an address to open, or any
+// other words, as a code a phone's camera reads off the screen.
+type Code struct {
+	Title string
+	// Text is what the code holds. Empty when there is nothing to make a code from, and Problem says why.
+	Text string
+	// Note is drawn under the code: a Wi-Fi network's name, so a guest knows what they are joining.
+	Note    string
+	Problem string
 }
 
 // Picture is an image: a camera's latest snapshot, or a picture card's.

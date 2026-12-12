@@ -1,4 +1,4 @@
-// Package wifiqr parses standard Wi-Fi share QR code strings such as
+// Package wifiqr parses and writes standard Wi-Fi share QR code strings such as
 // "WIFI:T:WPA;S:<ssid>;P:<passphrase>;H:true;;".
 package wifiqr
 
@@ -145,6 +145,28 @@ func Parse(raw string) (Network, error) {
 		WPA3:       wpa3,
 	}, nil
 }
+
+// Share is the Wi-Fi share string a phone's camera joins a network from, the one Parse reads. auth is
+// the network's kind as a share code names it: "WPA" (for WPA2 and WPA3 too) or "WEP", and TypeOpen or
+// nothing for an open network, which carries no passphrase. Whatever in the name or the passphrase
+// would end a field is escaped.
+func Share(ssid, passphrase, auth string, hidden bool) string {
+	var b strings.Builder
+	if auth == "" {
+		auth = TypeOpen
+	}
+	b.WriteString("WIFI:T:" + auth + ";S:" + shareEscaper.Replace(ssid) + ";")
+	if auth != TypeOpen {
+		b.WriteString("P:" + shareEscaper.Replace(passphrase) + ";")
+	}
+	if hidden {
+		b.WriteString("H:true;")
+	}
+	b.WriteString(";")
+	return b.String()
+}
+
+var shareEscaper = strings.NewReplacer(`\`, `\\`, `;`, `\;`, `,`, `\,`, `:`, `\:`, `"`, `\"`)
 
 // readValue reads one field value starting at start until an unescaped ';' or the end of s.
 // Backslash escapes for \, ;, ,, : and " are decoded in the same pass so a value ending in an
