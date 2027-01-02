@@ -152,6 +152,7 @@ type drawerHeadKey struct {
 	underKey, labels string
 	tab              int
 	note             string
+	face             fontKey
 }
 
 // drawerHeadFor puts the drawer's frame before its rows on the canvas, kept or drawn with draw, and is
@@ -168,7 +169,7 @@ func (r *renderer) drawerHeadFor(s scene, rows []settingRow, note string, draw f
 	for _, id := range shownTabIDs() {
 		labels += tabLabel(id) + "\x00"
 	}
-	key := drawerHeadKey{underAt: r.under.at, underKey: r.under.key, labels: labels, tab: s.drawerTab}
+	key := drawerHeadKey{underAt: r.under.at, underKey: r.under.key, labels: labels, tab: s.drawerTab, face: r.faceKey()}
 	if len(rows) == 0 {
 		key.note = note
 	}

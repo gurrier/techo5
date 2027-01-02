@@ -911,6 +911,9 @@ func (r *rtBackend) pump(t *rtTurn) {
 				r.over(t)
 				return
 			}
+			if e.Kind == realtime.Interrupt {
+				t.held = nil // the same of what was held for a stop that went on
+			}
 			r.finish(t)
 		case realtime.Failed:
 			if r.instead(t, e.Err) {

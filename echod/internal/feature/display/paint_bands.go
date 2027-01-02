@@ -6,6 +6,8 @@ import (
 	"image"
 	"runtime"
 	"sync"
+
+	"github.com/HuskerMinion/techo5/echod/internal/lib/safe"
 )
 
 // A drawn dashboard is painted a pixel at a time on the cores, and scrolling one painted the whole
@@ -79,10 +81,10 @@ func (r *paint) inBands(kept *bandPaints, page func(p *paint)) {
 		b := kept.paints[i-1]
 		r.bandOf(b, full.SubImage(image.Rect(full.Rect.Min.X, edge(i), full.Rect.Max.X, edge(i+1))).(*image.RGBA))
 		wg.Add(1)
-		go func() {
+		safe.Go("a band of the page", func() {
 			defer wg.Done()
 			page(b)
-		}()
+		})
 	}
 	r.dst = full.SubImage(image.Rect(full.Rect.Min.X, edge(0), full.Rect.Max.X, edge(1))).(*image.RGBA)
 	page(r)

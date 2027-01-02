@@ -136,3 +136,26 @@ func TestAHeldAnswerTakenBackIsNotPlayed(t *testing.T) {
 		t.Errorf("%.2f s played, want 0.1", got)
 	}
 }
+
+// Nor is one held for a stop that went on ("stop ... the kitchen timer"), when the provider took it back.
+func TestAnAnswerHeldForAStopAndTakenBackIsNotPlayed(t *testing.T) {
+	g := newRTRig(t)
+	_ = g.r.Start("")
+	s := g.waitDial(t)
+	for _, e := range []realtime.Event{
+		{Kind: realtime.Audio, Text: "Stop", PCM: make([]int16, 2400), Rate: 24000},
+		{Kind: realtime.Saying, Heard: "Stop the kitchen timer", Text: "All right."},
+		{Kind: realtime.Interrupt}} {
+		s.events <- e
+	}
+	bytes, rate := 0, 1
+	for _, e := range g.waitPosted(t, evRunEnd) {
+		if e.kind == evStreamAudio {
+			bytes, rate = bytes+len(e.audio), e.rate
+		}
+	}
+	// What the filter had left of it is a few milliseconds.
+	if got := float64(bytes) / 2 / float64(rate); got > 0.01 {
+		t.Errorf("%.2f s of it played", got)
+	}
+}

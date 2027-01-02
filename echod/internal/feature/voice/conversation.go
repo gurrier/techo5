@@ -2997,7 +2997,7 @@ func (c *conversation) stream(ctx context.Context, be backend, slot int, followU
 		}
 		if gap > end {
 			slog.Info("turn: the end of the wake word is left out", "ms", (gap-end)*1000/mic.Rate)
-			from = gap
+			from = max(from, gap) // not back into what history leaves out: a reply just cut off
 		}
 		pre = heard[from:]
 	} else {

@@ -37,7 +37,11 @@ func playlistEntry(body *bufio.Reader, contentType, base string) (entry string, 
 	if _, err := body.Peek(1); err != nil {
 		return "", false
 	}
-	glance, _ := body.Peek(min(64, body.Buffered()))
+	most := min(64, body.Buffered())
+	if slices.Contains(playlistTypes, ct) {
+		most = 64 // called a playlist, so it is no audio to hold up, and the first read can be a few bytes of it
+	}
+	glance, _ := body.Peek(most)
 	if !looksLikePlaylist(glance, ct) {
 		return "", false
 	}
@@ -55,8 +59,11 @@ func playlistEntry(body *bufio.Reader, contentType, base string) (entry string, 
 				continue
 			}
 			line = strings.TrimSpace(v)
-		} else if line == "" || strings.HasPrefix(line, "#") {
+		} else if strings.HasPrefix(line, "#") {
 			continue
+		}
+		if line == "" {
+			continue // resolved, it would be the playlist itself
 		}
 		if u, ok := resolveEntry(base, line); ok {
 			return u, true

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
 )
 
 func TestPlaylistEntry(t *testing.T) {
@@ -23,6 +24,7 @@ func TestPlaylistEntry(t *testing.T) {
 		{"m3u relative", "#EXTM3U\nlive.mp3\n", "audio/x-mpegurl", "http://radio.example/listen/live.mp3"},
 		{"bare m3u", "http://a.example/stream\r\n", "audio/mpegurl", "http://a.example/stream"},
 		{"hls", "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\nseg1.ts\n", "application/vnd.apple.mpegurl", ""},
+		{"pls with an empty entry", "[playlist]\nFile1=\nFile2=http://a.example/two\n", "audio/x-scpls", "http://a.example/two"},
 		{"no stream in it", "[playlist]\nNumberOfEntries=0\n", "audio/x-scpls", ""},
 		{"not http", "#EXTM3U\nfile:///etc/passwd\nrtsp://a.example/x\n", "audio/x-mpegurl", ""},
 		{"a web page", "<!DOCTYPE html><html>http://a.example/</html>", "text/html", ""},
@@ -33,6 +35,14 @@ func TestPlaylistEntry(t *testing.T) {
 		if got != c.want || ok != (c.want != "") {
 			t.Errorf("%s: %q %v, want %q", c.name, got, ok, c.want)
 		}
+	}
+}
+
+// A server can send the first few bytes of a playlist on their own.
+func TestAPlaylistThatComesInPiecesIsOne(t *testing.T) {
+	r := iotest.OneByteReader(strings.NewReader("[playlist]\nFile1=http://a.example/x\n"))
+	if got, ok := playlistEntry(bufio.NewReader(r), "audio/x-scpls", "http://b.example/"); !ok || got != "http://a.example/x" {
+		t.Errorf("%q %v", got, ok)
 	}
 }
 
