@@ -311,7 +311,7 @@ class HardwareVideoDecoder(unittest.TestCase):
         self.assertIn("\nt5_usb_ethernet\n", boot)
         build = (LINUX / "mt8163/kernel/build.sh").read_text()
         built = [k.split("/")[1] for k in re.search(r'USB_ETH_KO="([^"]*)"', build).group(1).split()]
-        want = ["ax88796b", "asix", "ax88179_178a", "cdc_ether", "r8152"]
+        want = ["ax88796b", "asix", "ax88179_178a", "r8152", "cdc_ether"]
         self.assertEqual(sorted(built), sorted(want + ["usbnet"]))  # usbnet comes with the others
         with tempfile.TemporaryDirectory() as t:
             t = Path(t)

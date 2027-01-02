@@ -760,7 +760,8 @@
 	 * by a USB Ethernet adapter (patch 0081; Amazon's iddig_gpio). There is no 5 V boost: the adapter brings its own.
 	 */
 	dr_mode = "peripheral";
-	pinctrl-names = "default";
+	/* Not "default": an error there would fail the probe, and the console with it. */
+	pinctrl-names = "id";
 	pinctrl-0 = <&usb0_id_pins>;
 	id-gpios = <&pio 38 GPIO_ACTIVE_HIGH>;
 	status = "okay";

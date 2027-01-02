@@ -4430,16 +4430,18 @@ don't have one here to test with.
   device have a driver.
 - While an adapter is in, the USB console is off. Take it out and restart to get the console back.
 - With a Wi-Fi network saved, the Show still needs its Wi-Fi. While Wi-Fi is down, the Show stops the address client on
-  the adapter too, and restarts after 15 minutes. With no Wi-Fi network saved, it does neither.
+  the adapter too, until the next restart, and restarts by itself after 15 minutes. With no Wi-Fi network saved, it does
+  neither.
 
-Nothing asks for an address on it by itself. This `rc.local` does:
+The adapter is `eth0`. A few plain CDC Ethernet ones are `usb0`. Nothing asks for an address on it by itself. This
+`rc.local` does:
 
 ```sh
 #!/bin/sh
 n=0; while [ $n -lt 15 ] && [ ! -d /sys/class/net/eth0 ]; do sleep 1; n=$((n+1)); done
 [ -d /sys/class/net/eth0 ] || exit 0
 ip link set eth0 up
-udhcpc -i eth0 -b -R -t 10 -p /run/udhcpc.eth0.pid -s /etc/techo5/udhcpc.sh
+udhcpc -i eth0 -b -t 10 -p /run/udhcpc.eth0.pid -s /etc/techo5/udhcpc.sh
 ```
 
 #### Which builds run it

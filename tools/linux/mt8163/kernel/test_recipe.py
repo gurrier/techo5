@@ -3939,7 +3939,7 @@ def test_usb_id_pin(ktree: Path, patched: Path) -> None:
     (patch 0081). On every board tree, and not on the Spot, whose node has no ID pin."""
     glue = (patched / "drivers/usb/musb/mediatek.c").read_text()
     probe = glue[glue.index("static int mtk_musb_probe("):]
-    assert probe.index("mtk_musb_id_grounded(dev)") < probe.index("switch (pdata->mode)")
+    assert probe.index("switch (pdata->mode)") < probe.index("mtk_musb_id_grounded(dev)") < probe.index("platform_device_register_full(")
     pack = load_module("mt8163_pack_usb", HERE / "pack.py")
     chk = load_module("mt8163_check_boot_usb", HERE / "check-boot.py")
     bindings = (ktree / "include/dt-bindings/pinctrl/mt65xx.h").read_text()
@@ -3959,7 +3959,8 @@ def test_usb_id_pin(ktree: Path, patched: Path) -> None:
             pio = chk.pin_controllers(fdt)[0]
             assert usb[0]["id-gpios"] == fdt[pio]["phandle"] + struct.pack(">II", 38, 0), (board, idx, usb)
             uses = chk.pin_state_uses(fdt, pio, 38)
-            assert len(uses) == 1, (board, idx, uses)
+            # Not a "default" state: an error there would fail the probe, and the console with it.
+            assert len(uses) == 1 and usb[0]["pinctrl-names"] == b"id\0", (board, idx, uses)
             props = fdt[uses[0][2]]
             assert props.get("bias-pull-up") == struct.pack(">I", r1r0_01) and "input-enable" in props, (board, idx, props)
     print("PASS: the Shows' USB port: peripheral, with its ID pin (GPIO 38) pulled up (real trees)")
