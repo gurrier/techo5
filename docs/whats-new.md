@@ -11,7 +11,7 @@ Every bigger change from September 2026 on, newest first. Each [release](https:/
   ([#1179](https://github.com/HuskerMinion/techo5/pull/1179), thanks Micha7719). The radio shows the song a station names in its stream, and plays .pls and .m3u stations
   ([#1311](https://github.com/HuskerMinion/techo5/pull/1311), thanks trader987). The Echo Show 5 and the Echo Show 8 1st gen have USB Ethernet drivers on Linux 6.18
   ([D553](https://github.com/HuskerMinion/techo5/discussions/553), thanks tandhadmin and chrisboyle). A Tessera calendar's tile
-  says Free, Busy or All day ([#1442](https://github.com/HuskerMinion/techo5/issues/1442), thanks aslm1). Blueprints come in German ([#1493](https://github.com/HuskerMinion/techo5/issues/1493), thanks Julian-1-2-3-4-5).
+  says Free, Busy or All day ([#1442](https://github.com/HuskerMinion/techo5/issues/1442), thanks aslm1). The blueprints that don't use voice come in German ([#1493](https://github.com/HuskerMinion/techo5/issues/1493), thanks Julian-1-2-3-4-5).
   "Stop" gives up a request while the device waits for the answer ([#1484](https://github.com/HuskerMinion/techo5/issues/1484), thanks Hely0n), and "Alexa, stop" over a
   reply stops it with Amazon's engine ([#1462](https://github.com/HuskerMinion/techo5/issues/1462), thanks Scoff123). Setting again what is already set no longer makes a
   device reconnect ([#1500](https://github.com/HuskerMinion/techo5/issues/1500), thanks stetho26). Gemini Live waits until you've finished speaking before it does anything

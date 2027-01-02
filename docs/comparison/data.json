@@ -4249,7 +4249,7 @@
    "releases": [
     "App 2027.1.2, 2027-01-02; 399 GitHub releases, 0 marked pre-release (63 early v0.x-beta tags). Echo image repo, latest per device, all 2026-12-30: Echo 2nd gen radar-2026.12.3, Echo Dot 2nd gen biscuit-2026.12.7, Echo Dot 3rd gen donut-2026.12.6, Echo Dot 5th gen cannoli-2026.12.7, Echo Show 5 1st gen checkers-2026.12.9, Echo Show 5 2nd gen cronos-2026.12.8, Echo Show 8 1st gen crown-2026.12.9 and Echo Show 8 2nd gen athena-2026.12.6; 79 releases (older ones and their tags taken down)",
     "",
-    "https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.45"
+    "https://github.com/jxlarrea/kiosk-satellite/releases/tag/2027.1.2"
    ],
    "license": [
     "App: CC BY-NC-ND 4.0 plus plugin exception; plugin SDK and plugins repo: Apache-2.0; Echo image repo: Apache-2.0 (added 2026-12-09); KS-AEC echo canceller: its own license, only as part of Kiosk Satellite",
@@ -5104,7 +5104,7 @@
     "https://github.com/HuskerMinion/techo5/blob/v1.6.95/docs/overview.md"
    ],
    "install": [
-    "Unlock (amonet; saiyaku for Show 8 gen 2; kamakiri-donut kit for Dot gen 3; kamakiri-cupcake kit over micro-USB, no soldering, for the Echo Input; firebreak for Dot gen 5, whose installer takes a unit already rooted keeping Fire OS 8888 as well as 8349 (techo5-dot, with dot-v1.0.107), with nothing to compile since dot-v1.0.120; for Dot gen 4, tools/install-brownie.py unlocks it from stock Fire OS through firebreak's Laser route, with USB wires on its pads once); the Dot gen 4 with clock (tools/install-ganache.py) and Echo gen 4 (tools/install-laser.py) the same way, no rooting first (dot-v1.0.113); Echo Pop: tools/install-churro.py from stock, no rooting first, on units with the factory 2023 boot chain (techo5-dot, dot-v1.0.110), and with --flash-boot on units Fire OS has updated (dot-v1.0.117); Show 5 and Show 8 gen 1 need LineageOS 18.1 drivers; USB; Python installer on Windows/Linux/macOS (--for-someone-else on every installer but the 2019 Dot gen 3's); Echo gen 2 and Dot gen 3 need soldering to pads; ThinkSmart View: EDL from stock Android; Smart Clock 1st gen: tools/install-sparrow.py, which builds the image from the clock's own backup; Smart Display 8: you build the image on Linux, then tools/install-amber.py backs the unit up over EDL and unlocks it; Echo Plus gen 2: unlocked first with davidwatters' echo-plus-2-unlock, USB wires on its board, then tools/install-lidar.py, run from Linux and Windows so far (dot-v1.0.120); Skylight: no unlock, adb on stock firmware; tablets and Portal: no unlock, adb install of the Panel app; the Dot gen 3 2019: unlocked over its USB test points with echo-mt8167-installer first, then tools/install-crumpet.py from Linux, macOS or Windows (run on seven units, most of them straight from Fire OS; no --for-someone-else yet, dot-v1.0.114)",
+    "Unlock (amonet; saiyaku for Show 8 gen 2; kamakiri-donut kit for Dot gen 3; kamakiri-cupcake kit over micro-USB, no soldering, for the Echo Input; firebreak for Dot gen 5, whose installer takes a unit already rooted keeping Fire OS 8888 as well as 8349 (techo5-dot, with dot-v1.0.107), with nothing to compile since dot-v1.0.120; for Dot gen 4, tools/install-brownie.py unlocks it from stock Fire OS through firebreak's Laser route, with USB wires on its pads once); the Dot gen 4 with clock (tools/install-ganache.py) and Echo gen 4 (tools/install-laser.py) the same way, no rooting first (dot-v1.0.113); Echo Pop: tools/install-churro.py from stock, no rooting first, on units with the factory 2023 boot chain (techo5-dot, dot-v1.0.110), and with --flash-boot on units Fire OS has updated (dot-v1.0.117); Show 5 and Show 8 gen 1 need LineageOS 18.1 drivers; USB; Python installer on Windows/Linux/macOS (--for-someone-else on every installer but the 2019 Dot gen 3's); Echo gen 2 and Dot gen 3 need soldering to pads; ThinkSmart View: EDL from stock Android; Smart Clock 1st gen: tools/install-sparrow.py, which builds the image from the clock's own backup; Smart Display 8: you build the image on Linux, then tools/install-amber.py backs the unit up over EDL and unlocks it; Echo Plus gen 2: unlocked first with davidwatters' echo-plus-2-unlock, USB wires on its board, then tools/install-lidar.py, run from Linux and Windows so far (dot-v1.0.120); Skylight: no unlock, adb on stock firmware; tablets and Portal: no unlock, adb install of the Panel app; the Dot gen 3 2019: unlocked over its USB test points with echo-mt8167-installer first, then tools/install-crumpet.py from Linux, macOS or Windows (run on seven units, most of them straight from Fire OS; no --for-someone-else yet, dot-v1.0.114); Echo gen 3: unlocked over USB pads under its foot with echo-mt8167-installer, built from our pull request there, then tools/install-pascal.py, run from Linux only so far (dot-v1.0.123)",
     "",
     "https://github.com/HuskerMinion/techo5/blob/v1.6.95/docs/getting-started.md"
    ],
@@ -5295,7 +5295,7 @@
    ],
    "bluetooth-in": [
     "Partly",
-    "Show, Spot, Skylight, ThinkSmart View, Smart Display 8, Smart Clock, the Dots, Echo Plus gen 2 (dot-v1.0.120) and Echo gen 2 (on its optional Linux 6.1 too since dot-v1.0.120; Dot gen 4 with or without a clock and the 2019 Dot gen 3 since dot-v1.0.114, the Echo gen 4 since dot-v1.0.117); a phone's song shows its title, artist and album, and the time into it when the phone gives a length (v1.6.56); the Panel app leaves Bluetooth audio to Android",
+    "Show, Spot, Skylight, ThinkSmart View, Smart Display 8, Smart Clock, the Dots, Echo Plus gen 2 (dot-v1.0.120), Echo gen 3 (dot-v1.0.123) and Echo gen 2 (on its optional Linux 6.1 too since dot-v1.0.120; Dot gen 4 with or without a clock and the 2019 Dot gen 3 since dot-v1.0.114, the Echo gen 4 since dot-v1.0.117); a phone's song shows its title, artist and album, and the time into it when the phone gives a length (v1.6.56); the Panel app leaves Bluetooth audio to Android",
     "https://github.com/HuskerMinion/techo5/blob/v1.6.95/docs/panel.md#L71-L73"
    ],
    "bluetooth-out": [
@@ -5305,7 +5305,7 @@
    ],
    "line-out": [
     "Partly",
-    "on the devices that have a jack: the Show 5 gen 1 and Show 8 gen 1 (speaker and jack at once too), Spot, Dot, Dot gen 3, Echo gen 2 (mono) and the Echo Input, whose line out is its only output; the Dot gen 4 with or without a clock (dot-v1.0.114), whose speaker and jack can play together, on Fire OS's own kernel too since dot-v1.0.121; the Echo gen 4 (dot-v1.0.117); the Echo Plus gen 2, with a line in too (dot-v1.0.120); the Echo gen 3 (dot-v1.0.123)",
+    "on the devices that have a jack: the Show 5 gen 1 and Show 8 gen 1 (speaker and jack at once too), Spot, Dot, Dot gen 3, Echo gen 2 (mono) and the Echo Input, whose line out is its only output; the Dot gen 4 with or without a clock (dot-v1.0.114), whose speaker and jack can play together, on Fire OS's own kernel too since dot-v1.0.121; the Echo gen 4 (dot-v1.0.117); the Echo Plus gen 2, with a line in too (dot-v1.0.120); the Echo gen 3, with a line in too (dot-v1.0.123)",
     "https://github.com/HuskerMinion/techo5-dot/blob/dot-v1.0.35/README.md#L195"
    ],
    "airplay": [
@@ -5390,7 +5390,7 @@
    ],
    "speaker-tuning": [
     "Partly",
-    "Per-model speaker setup with EQ tables and vendor limiter on Dot and Cronos devices, plus bass/treble; the Echo Dot 3rd gen plays Fire OS's own tuning, read from the unit, so Speaker EQ, Bass, Treble and Clearer speech work on it (dot-v1.0.94); the Echo Dot 4th and 5th gen play Fire OS's own chain (driver EQ, multiband limiter at 150/600/2400 Hz, cone excursion limit), on the 4th gen since dot-v1.0.98 (#913); the Echo 2nd gen caps tones, bells and rings and limits loud steady output on its internal speaker at volume steps 29 and 30 (dot-v1.0.100, #951); the Echo Plus 2nd gen plays Fire OS's own tuning, read from the unit (dot-v1.0.122, #1473); the Echo 4th gen plays Fire OS's own crossover, driver EQ and limiters; the other models have no such profile",
+    "Per-model speaker setup with EQ tables and vendor limiter on Dot and Cronos devices, plus bass/treble; the Echo Dot 3rd gen plays Fire OS's own tuning, read from the unit, so Speaker EQ, Bass, Treble and Clearer speech work on it (dot-v1.0.94); the Echo Dot 4th and 5th gen play Fire OS's own chain (driver EQ, multiband limiter at 150/600/2400 Hz, cone excursion limit), on the 4th gen since dot-v1.0.98 (#913); the Echo 2nd gen caps tones, bells and rings and limits loud steady output on its internal speaker at volume steps 29 and 30 (dot-v1.0.100, #951); the Echo Plus 2nd gen plays Fire OS's own tuning, read from the unit (dot-v1.0.122, #1473), and so does the Echo 3rd gen (dot-v1.0.123); the Echo 4th gen plays Fire OS's own crossover, driver EQ and limiters; the other models have no such profile",
     "https://github.com/HuskerMinion/techo5/blob/v1.6.95/echod/internal/hardware/speaker/paths_brownie.go#L262-L271"
    ],
    "ha-dashboard": [
@@ -5610,7 +5610,7 @@
    ],
    "ble-proxy": [
     "Yes",
-    "off by default; active connections on the Show, the Spot, the Echo Dot 5th gen, the Echo gen 2 (dot-v1.0.118), the Echo Dot 2nd gen (dot-v1.0.120, one user report so far) and the Panel app (own switch, off by default, needs an API encryption key), scanning only on the Dot 3rd gen and the Echo Input; pairing a device from HA through the proxy on the Show and Spot (offered on the Dot 5th gen, not tried there; not on the Panel app or the other Dots)",
+    "off by default; active connections on the Show, the Spot, the Echo Dot 5th gen, the Echo gen 2 (dot-v1.0.118), the Echo Dot 2nd gen (dot-v1.0.120, one user report so far) and the Panel app (own switch, off by default, needs an API encryption key), scanning only on the Dot 3rd gen, the Echo Input, the Echo Plus gen 2 and the Echo gen 3 (neither of the last two tried yet); pairing a device from HA through the proxy on the Show and Spot (offered on the Dot 5th gen, not tried there; not on the Panel app or the other Dots)",
     "https://github.com/HuskerMinion/techo5/blob/v1.6.95/docs/setup.md"
    ],
    "led-ring": [
@@ -5895,7 +5895,7 @@
    ],
    "plugins": [
     "Yes",
-    "an add-on API with a Go client and a fake daemon to test against (v1.6.55): add-ons answer commands from HA and voice, speak, play sounds, set timers, keep the screen on, add settings and HA entities, play media, draw a page of their own under an Add-ons tab and a card over the clock (with WebP images and section heading colors, v1.6.58), read voice events/transcripts and call listed HA actions (v1.6.57), hold the screen on their page (v1.6.58), and run their own display server full screen on DRM/KMS or /dev/fb0 with calibrated touch and 48 kHz PCM audio handoff (panel1, v1.6.59), only with the capabilities the owner allowed on the consent screen; an add-on manager (v1.6.53): the setup page's Add-ons card installs, updates, starts, stops and removes add-ons from TECHO5's signed catalog, each run as its own user with only the ports it declares opened, with an HA update entity for each (listed: techo5-plex and tioan's techo5-netbird); an add-on can bring extra files beside its program, pinned in the catalog by checksum and size and listed before install (v1.6.54); an executable script of your own at /data/techo5-linux/rc.local still starts at the end of every boot and outlasts updates: Shows, Skylight and Spot (v1.6.30), the Dot builds (v1.6.46); add-ons can follow voice turns, wake word near misses, button presses, the device's state, the alarms, the screen language and time zone, each a consent line (device1); keep their tile out of the drawer and show a page on the whole screen (page1); style a turn look's words and headings per phase, with an installed font, its own frame rate and laid over the page (turn2) (v1.6.65); offer a skin of their own with frosted or glowing cards (skin1), and show their card as one line by the clock (v1.6.67); offer up to 8 wake words of their own, listed as \"<word> (<add-on>)\" in Home Assistant's wake word lists, a reported wake taking TECHO5's own voice path (wake.detect), and hear when a reply's sound starts (replying with audio:true) (v1.6.73); show their page in place of TECHO5's forecast page when chosen under Weather page (standin1), and play their own audio on any device, the Dots too (audio.play) (v1.6.74); show their page under a voice turn when they answer a voice request (#989), and are told with audio.state when a stream is held or the device needs the speaker back (#995) (v1.6.75); volume.set to set the device's volume and mute (#994) (v1.6.76); install your own add-on from its address on the setup page, after a trust tick, never as root and not installable or updatable from Home Assistant (v1.6.84, #966); weather.get and a weather event for the forecast the device shows (weather1, v1.6.85, #973); play sounds you upload for it (upload1) and pictures on a canvas that take a tap (look2) (v1.6.86); calendar.read for the titles and times of the calendar events the device shows (#1147), and buttons.claim for the Dots' action button (#1143), each only when the owner allows it (v1.6.87); live voice: an add-on can hold a spoken conversation on a wake word you give it, after a consent line that says where the sound goes (talk1, v1.6.91; no add-on in the catalog uses it yet, and talking over an answer is not proven on every device); the time in the bar over an add-on's page (v1.6.92, #1378); an add-on can connect to a Bluetooth LE device it names, after a consent line, not on the Dot gen 3, the Echo Input and the Echo Plus gen 2 (v1.6.93, #1409), and a home face can draw the running timers itself (v1.6.93, #1406)",
+    "an add-on API with a Go client and a fake daemon to test against (v1.6.55): add-ons answer commands from HA and voice, speak, play sounds, set timers, keep the screen on, add settings and HA entities, play media, draw a page of their own under an Add-ons tab and a card over the clock (with WebP images and section heading colors, v1.6.58), read voice events/transcripts and call listed HA actions (v1.6.57), hold the screen on their page (v1.6.58), and run their own display server full screen on DRM/KMS or /dev/fb0 with calibrated touch and 48 kHz PCM audio handoff (panel1, v1.6.59), only with the capabilities the owner allowed on the consent screen; an add-on manager (v1.6.53): the setup page's Add-ons card installs, updates, starts, stops and removes add-ons from TECHO5's signed catalog, each run as its own user with only the ports it declares opened, with an HA update entity for each (listed: techo5-plex and tioan's techo5-netbird); an add-on can bring extra files beside its program, pinned in the catalog by checksum and size and listed before install (v1.6.54); an executable script of your own at /data/techo5-linux/rc.local still starts at the end of every boot and outlasts updates: Shows, Skylight and Spot (v1.6.30), the Dot builds (v1.6.46); add-ons can follow voice turns, wake word near misses, button presses, the device's state, the alarms, the screen language and time zone, each a consent line (device1); keep their tile out of the drawer and show a page on the whole screen (page1); style a turn look's words and headings per phase, with an installed font, its own frame rate and laid over the page (turn2) (v1.6.65); offer a skin of their own with frosted or glowing cards (skin1), and show their card as one line by the clock (v1.6.67); offer up to 8 wake words of their own, listed as \"<word> (<add-on>)\" in Home Assistant's wake word lists, a reported wake taking TECHO5's own voice path (wake.detect), and hear when a reply's sound starts (replying with audio:true) (v1.6.73); show their page in place of TECHO5's forecast page when chosen under Weather page (standin1), and play their own audio on any device, the Dots too (audio.play) (v1.6.74); show their page under a voice turn when they answer a voice request (#989), and are told with audio.state when a stream is held or the device needs the speaker back (#995) (v1.6.75); volume.set to set the device's volume and mute (#994) (v1.6.76); install your own add-on from its address on the setup page, after a trust tick, never as root and not installable or updatable from Home Assistant (v1.6.84, #966); weather.get and a weather event for the forecast the device shows (weather1, v1.6.85, #973); play sounds you upload for it (upload1) and pictures on a canvas that take a tap (look2) (v1.6.86); calendar.read for the titles and times of the calendar events the device shows (#1147), and buttons.claim for the Dots' action button (#1143), each only when the owner allows it (v1.6.87); live voice: an add-on can hold a spoken conversation on a wake word you give it, after a consent line that says where the sound goes (talk1, v1.6.91; no add-on in the catalog uses it yet, and talking over an answer is not proven on every device); the time in the bar over an add-on's page (v1.6.92, #1378); an add-on can connect to a Bluetooth LE device it names, after a consent line, not on the Dot gen 3, the Echo Input, the Echo Plus gen 2 and the Echo gen 3 (v1.6.93, #1409), and a home face can draw the running timers itself (v1.6.93, #1406)",
     "https://github.com/HuskerMinion/techo5/blob/v1.6.95/docs/addon-api.md#live-voice-talk1"
    ],
    "wake-training": [
@@ -6760,7 +6760,7 @@
    "releases": [
     "radar-puffin-v0.14.9, 2027-01-02: 23 releases plus 158 pre-releases (dev builds), all in the LibreEcho repo; the other four repos publish none",
     "The oldest release is from 2026-08-21; latest dev build 2026-12-31",
-    "https://github.com/aslater3/LibreEcho/releases/tag/radar-puffin-v0.14.8"
+    "https://github.com/aslater3/LibreEcho/releases/tag/radar-puffin-v0.14.9"
    ],
    "license": [
     "LibreEcho MIT; LibreEcho-UI MIT (vendored SBC code LGPL-2.1+); LibreEcho-Docs MIT; LibreEcho-Linux GPL-2.0 with Linux-syscall-note; LibreEcho-Platform has no license file of its own beyond the Linux COPYING (GPL-2.0) of its kernel tree, component licenses sit beside each part",
@@ -10508,6 +10508,13 @@
      ],
      "a": "No",
      "n": "No Speaker gain on the Echo Plus."
+    },
+    {
+     "devs": [
+      "echo-3"
+     ],
+     "a": "No",
+     "n": "No Speaker gain on the Echo 3rd gen."
     }
    ],
    "ui-scale": [
@@ -10621,7 +10628,7 @@
       "echo-3"
      ],
      "a": "Partly",
-     "n": "In the build but not tried on the Echo 3rd gen yet."
+     "n": "In the build but not tried on the Echo 3rd gen yet; no connections for Home Assistant."
     }
    ],
    "update-channels": [
