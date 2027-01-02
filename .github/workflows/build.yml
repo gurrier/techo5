@@ -1,6 +1,6 @@
 name: Build release binaries
 
-# Builds echod-arm, echod-arm-dot, echod-arm-donut, echod-arm-cannoli, echod-arm-brownie, echod-arm-laser, echod-arm64-brownie, echod-arm64-churro, echod-arm64-lidar and echod-arm-spot, the TECHO5 Deck agent for Windows, macOS
+# Builds echod-arm, echod-arm-dot, echod-arm-donut, echod-arm-pascal, echod-arm-cannoli, echod-arm-brownie, echod-arm-laser, echod-arm64-brownie, echod-arm64-churro, echod-arm64-lidar and echod-arm-spot, the TECHO5 Deck agent for Windows, macOS
 # and Linux, and the Echo Show 8 2nd gen's U-Boot (the boot layer, job uboot), on GitHub's runners from a tagged
 # commit, and attests that the published binaries were
 # built from that exact source — so anyone can verify a
@@ -86,6 +86,9 @@ jobs:
           # The Echo Dot 3rd gen (donut): the Dot's build with its own capture and speaker files.
           go test -tags dot,donut ./...
           GOOS=linux GOARCH=arm GOARM=7 go vet -tags dot,donut ./...
+          # The Echo 3rd gen (pascal): the Dot 3rd gen's build with its own capture and speaker files.
+          go test -tags dot,donut,pascal ./...
+          GOOS=linux GOARCH=arm GOARM=7 go vet -tags dot,donut,pascal ./...
           # The Echo Dot 5th gen (cannoli): its own capture, speaker and ring files.
           go test -tags dot,cannoli ./...
           GOOS=linux GOARCH=arm GOARM=7 go vet -tags dot,cannoli ./...
@@ -137,6 +140,7 @@ jobs:
           go build -trimpath -ldflags "$ldflags" -o ../bin/echod-arm ./cmd/echod
           go build -tags dot -trimpath -ldflags "$ldflags" -o ../bin/echod-arm-dot ./cmd/echod
           go build -tags dot,donut -trimpath -ldflags "$ldflags" "${small[@]}" -o ../bin/echod-arm-donut ./cmd/echod
+          go build -tags dot,donut,pascal -trimpath -ldflags "$ldflags" "${small[@]}" -o ../bin/echod-arm-pascal ./cmd/echod
           go build -tags dot,cannoli -trimpath -ldflags "$ldflags" "${small[@]}" -o ../bin/echod-arm-cannoli ./cmd/echod
           go build -tags dot,cannoli,brownie -trimpath -ldflags "$ldflags" "${small[@]}" -o ../bin/echod-arm-brownie ./cmd/echod
           go build -tags dot,cannoli,brownie,laser -trimpath -ldflags "$ldflags" -o ../bin/echod-arm-laser ./cmd/echod
@@ -165,7 +169,7 @@ jobs:
 
       - name: Checksums
         working-directory: bin
-        run: sha256sum echod-arm echod-arm-dot echod-arm-donut echod-arm-cannoli echod-arm-brownie echod-arm-laser echod-arm64-brownie echod-arm64-churro echod-arm64-lidar echod-arm-spot techo5-deck-* > SHA256SUMS
+        run: sha256sum echod-arm echod-arm-dot echod-arm-donut echod-arm-pascal echod-arm-cannoli echod-arm-brownie echod-arm-laser echod-arm64-brownie echod-arm64-churro echod-arm64-lidar echod-arm-spot techo5-deck-* > SHA256SUMS
 
       # Cryptographically ties these files to this exact workflow run, source commit and tag (Sigstore,
       # keyless). Check by hand with:
@@ -177,6 +181,7 @@ jobs:
             bin/echod-arm
             bin/echod-arm-dot
             bin/echod-arm-donut
+            bin/echod-arm-pascal
             bin/echod-arm-cannoli
             bin/echod-arm-brownie
             bin/echod-arm-laser
@@ -193,6 +198,7 @@ jobs:
             bin/echod-arm
             bin/echod-arm-dot
             bin/echod-arm-donut
+            bin/echod-arm-pascal
             bin/echod-arm-cannoli
             bin/echod-arm-brownie
             bin/echod-arm-laser
