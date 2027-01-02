@@ -77,7 +77,7 @@ var initSequence = slices.Concat([]kctl{
 	{name: loGain, level: 6},                  // 0 dB
 }, openSequence, headphoneOff)
 
-var pathSequence, speakerTuned = pascalPaths(vendorMixerFiles)
+var pathSequence, _ = pascalPaths(vendorMixerFiles)
 
 // pascalPaths are the two outputs' paths, and whether the speaker's filters were found.
 func pascalPaths(files []string) (map[Output][]kctl, bool) {
