@@ -866,6 +866,15 @@ func (p *Player) amp(on bool) {
 	}
 }
 
+// unmuteWait, where a board sets it, is how long the stream runs before the amplifier's mute is let go, for a
+// codec whose own start is heard longer than unmuteAfter takes. Sound in that time is not heard.
+var unmuteWait time.Duration
+
+// unmutePeriods is unmuteAfter, or as many periods as unmuteWait lasts where that is more.
+func unmutePeriods() int {
+	return max(unmuteAfter, int(unmuteWait*Rate/time.Second+period-1)/period)
+}
+
 // unmute lets go of the amplifier's mute once the stream has started, where the speaker is the output
 // and its path is in place.
 func (p *Player) unmute() {
@@ -1461,7 +1470,7 @@ func (p *Player) Run(ctx context.Context) error {
 			return err
 		}
 		if !p.playing.Load() {
-			if muted++; muted >= unmuteAfter {
+			if muted++; muted >= unmutePeriods() {
 				p.playing.Store(true)
 				p.unmute()
 				if cardPlaying != nil {

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/HuskerMinion/techo5/echod/internal/lib/asp"
 )
@@ -185,5 +186,13 @@ func TestTheEcho3sLineIn(t *testing.T) {
 	// The jack plays only with the socket turned to the output.
 	if c, have := find(pathSequence[OutputHeadphone], "MFP4 Gpio Mux"); !have || c.value != "Off" {
 		t.Error("the jack's path does not turn the socket back to an output")
+	}
+}
+
+// The mute is held until the codec's own start is over, and no longer than a moment.
+func TestTheEcho3sMuteWaitsOutTheCodecsStart(t *testing.T) {
+	held := time.Duration(unmutePeriods()) * period * time.Second / Rate
+	if held < 450*time.Millisecond || held > 600*time.Millisecond {
+		t.Errorf("the mute is let go %v after the stream starts, want 450 to 600 ms", held)
 	}
 }

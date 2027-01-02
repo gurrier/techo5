@@ -281,6 +281,11 @@ var (
 	idleGate   = &ampGate{mute: ampMute, muted: "On", unmuted: "Off"}
 )
 
+// The codec's start was heard as a pop: the mute was let go 20 ms after the stream began. Measured on a unit's own
+// microphones on 2027-01-02, four starts each over a room at -60 dBFS: -25 at 20 ms, -33 at 75, -44 at 150, and the
+// room alone from 300. The first periods only fill the ring, so the card has played 120 ms less than this.
+func init() { unmuteWait = 500 * time.Millisecond }
+
 // mayHaveTAS5805M is false: the codec is a TLV320AIC32x4.
 const mayHaveTAS5805M = false
 
