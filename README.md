@@ -111,7 +111,7 @@ Assistant. [Setting it up](docs/setup.md) covers all of it.
 | <img src="docs/images/badges/radar.png" alt="" width="36" align="absmiddle"> **Echo, 2nd gen** (2017, `radar`) | XC56PY | [install-radar.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-radar.md) | Working on several units |
 | <img src="docs/images/badges/donut.png" alt="" width="36" align="absmiddle"> **Echo Dot, 3rd gen** (2018, `donut`) | D9N29T | [install-donut.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-donut.md) | Working on several units |
 | <img src="docs/images/badges/crumpet.png" alt="" width="36" align="absmiddle"> **Echo Dot, 3rd gen, 2019 model** (`crumpet`) | C78MP8 | [install-crumpet.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-crumpet.md) | Working on ten units (ported by [@Jer0](https://github.com/Jer0)) |
-| <img src="docs/images/badges/pascal.png" alt="" width="36" align="absmiddle"> **Echo, 3rd gen** (2019, `pascal`) | R9P2A5 | [install-pascal.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-pascal.md) | New, run on one unit; needs a release newer than dot-v1.0.122 |
+| <img src="docs/images/badges/pascal.png" alt="" width="36" align="absmiddle"> **Echo, 3rd gen** (2019, `pascal`) | R9P2A5 | [install-pascal.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-pascal.md) | New, run on one unit; needs dot-v1.0.123 or later |
 | <img src="docs/images/badges/cupcake.png" alt="" width="36" align="absmiddle"> **Echo Input** (2018, `cupcake`) | C1125P | [install-cupcake.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-cupcake.md) | Working on several units |
 | <img src="docs/images/badges/lidar.png" alt="" width="36" align="absmiddle"> **Echo Plus, 2nd gen** (2018, `lidar`) | L9D29R | [install-lidar.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-lidar.md) | New, run on two units; has a [Zigbee and Thread radio](docs/echo-plus-2-radio.md) for Home Assistant |
 | <img src="docs/images/badges/brownie.png" alt="" width="36" align="absmiddle"> **Echo Dot, 4th gen** (2020, `brownie`) | B7W64E | [install-brownie.md](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-brownie.md) | Working on several units; optional Linux 6.18 ([guide](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-brownie.md#dot-4-on-linux-618)) |
@@ -161,15 +161,15 @@ To ask for music by voice, see [Playing music by voice with Music Assistant](doc
 
 ## What's new
 
-**v1.6.94** (with spot-v1.4.94 and dot-v1.0.122):
+**v1.6.95** (with spot-v1.4.95 and dot-v1.0.123):
 
-- Music and your shopping list can be home pages on the Show.
-- The doorbell can ring with your own recording.
-- Amazon's "Alexa" works on the Echo Pop and the Echo Plus 2nd gen, with the engine from your own device.
-  ([guide](docs/setup.md#alexa-with-amazons-own-engine))
-- The Echo Plus 2nd gen plays with Fire OS's own speaker tuning.
-- "Alexa, what time is it" in one breath keeps its first word when Home Assistant listens for the wake word.
-- Pausing one device in an AirPlay group pauses only that one.
+- The Echo 3rd gen (2019) is supported. It's one of the harder installs.
+  ([guide](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-pascal.md))
+- Lists on the Show scroll with your finger and carry on after a flick.
+- A video can be brighter than the rest on a Show you keep dim.
+- The Echo Dot 5th gen with clock has four digit styles.
+- Realtime voice shows its words on the screen as they're spoken.
+- "Stop" gives up a request while the device is still waiting for the answer.
 
 Older changes are in [docs/whats-new.md](docs/whats-new.md). Every
 [release](https://github.com/HuskerMinion/techo5/releases) has the full list.

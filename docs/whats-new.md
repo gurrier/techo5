@@ -2,6 +2,23 @@
 
 Every bigger change from September 2026 on, newest first. Each [release](https://github.com/HuskerMinion/techo5/releases) lists the rest.
 
+- 🗼 **The Echo 3rd gen, lists that follow your finger, and digit styles for the clock** (v1.6.95, spot-v1.4.95,
+  dot-v1.0.123). The Echo 3rd gen from 2019 is supported ([guide](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-pascal.md),
+  thanks Devily0204, apnar and Jer0). Lists on the Show scroll with your finger and carry on after a flick ([#1312](https://github.com/HuskerMinion/techo5/pull/1312)),
+  a video plays on under the settings sheet ([#1310](https://github.com/HuskerMinion/techo5/pull/1310)), and the dashboard draws faster ([#1314](https://github.com/HuskerMinion/techo5/pull/1314)), all thanks to
+  trader987. A video can be brighter than the rest on a Show you keep dim ([#1501](https://github.com/HuskerMinion/techo5/pull/1501), thanks nuno407). The Echo Dot 5th
+  gen with clock has four digit styles ([#1504](https://github.com/HuskerMinion/techo5/issues/1504), thanks josha145). Realtime voice shows its words as they're spoken
+  ([#1179](https://github.com/HuskerMinion/techo5/pull/1179), thanks Micha7719). The radio shows the song a station names in its stream, and plays .pls and .m3u stations
+  ([#1311](https://github.com/HuskerMinion/techo5/pull/1311), thanks trader987). The Echo Show 5 and the Echo Show 8 1st gen have USB Ethernet drivers on Linux 6.18
+  ([D553](https://github.com/HuskerMinion/techo5/discussions/553), thanks tandhadmin and chrisboyle). A Tessera calendar's tile
+  says Free, Busy or All day ([#1442](https://github.com/HuskerMinion/techo5/issues/1442), thanks aslm1). Blueprints come in German ([#1493](https://github.com/HuskerMinion/techo5/issues/1493), thanks Julian-1-2-3-4-5).
+  "Stop" gives up a request while the device waits for the answer ([#1484](https://github.com/HuskerMinion/techo5/issues/1484), thanks Hely0n), and "Alexa, stop" over a
+  reply stops it with Amazon's engine ([#1462](https://github.com/HuskerMinion/techo5/issues/1462), thanks Scoff123). Setting again what is already set no longer makes a
+  device reconnect ([#1500](https://github.com/HuskerMinion/techo5/issues/1500), thanks stetho26). Gemini Live waits until you've finished speaking before it does anything
+  ([#1496](https://github.com/HuskerMinion/techo5/issues/1496), thanks dzats2019). Encrypted calls don't drop when they're answered ([#1411](https://github.com/HuskerMinion/techo5/pull/1411), thanks MarcinG81). Your night
+  hours step in while Home Assistant is gone ([#1486](https://github.com/HuskerMinion/techo5/issues/1486), thanks killakaktus). A Bluetooth speaker plays even if the
+  device's own amplifier is dead ([dot#267](https://github.com/HuskerMinion/techo5-dot/issues/267), thanks gody7), and Bluetooth starts again by itself after its chip resets
+  ([#1491](https://github.com/HuskerMinion/techo5/pull/1491), thanks farooqu).
 - 🎵 **Music and the shopping list as home pages, your own doorbell, Amazon's engine on two more Echos** (v1.6.94,
   spot-v1.4.94, dot-v1.0.122). Music and your shopping list can be home pages on the Show ([#1451](https://github.com/HuskerMinion/techo5/pull/1451),
   thanks adocampo). The doorbell can ring with a recording you upload ([#1460](https://github.com/HuskerMinion/techo5/pull/1460), thanks DevFlorian).
