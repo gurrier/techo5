@@ -97,6 +97,7 @@ esac
 # needs: releases carried an older one.
 # The JPEG encoder's modules are checkers618's alone: only its kernel builds them.
 CHECKERS_KO="extra/mt76x8_wlan.ko extra/btmtk.ko extra/btmtksdio.ko extra/mtk-vcodec-legacy.ko"
+CHECKERS_KO="$CHECKERS_KO extra/ax88796b.ko extra/usbnet.ko extra/asix.ko extra/ax88179_178a.ko extra/cdc_ether.ko extra/r8152.ko"
 [ "$dboard" != checkers618 ] ||
 	CHECKERS_KO="$CHECKERS_KO extra/mtk_jpeg.ko extra/mtk-jpeg-enc-hw.ko extra/mtk-jpeg-dec-hw.ko extra/v4l2-mem2mem.ko"
 CHECKERS_MODELS="okay_nabu hey_jarvis hey_mycroft alexa computer jarvis hey_friday glados hal marvin home_assistant"

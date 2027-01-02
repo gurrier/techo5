@@ -755,8 +755,14 @@
 };
 
 &usb0 {
-	/* Micro-USB debug pads have no 5 V VBUS boost; run in peripheral mode. */
+	/*
+	 * The micro-USB port: a peripheral (the serial console), or a host when its ID pin is grounded at the boot, as
+	 * by a USB Ethernet adapter (patch 0081; Amazon's iddig_gpio). There is no 5 V boost: the adapter brings its own.
+	 */
 	dr_mode = "peripheral";
+	pinctrl-names = "default";
+	pinctrl-0 = <&usb0_id_pins>;
+	id-gpios = <&pio 38 GPIO_ACTIVE_HIGH>;
 	status = "okay";
 };
 
@@ -879,6 +885,15 @@
 			pinmux = <MT8163_PIN_47_EINT15__FUNC_GPIO47>,
 				 <MT8163_PIN_48_EINT16__FUNC_GPIO48>;
 			bias-disable;
+			input-enable;
+		};
+	};
+
+	usb0_id_pins: usb0-id-pins {
+		pins {
+			pinmux = <MT8163_PIN_38_KPCOL2__FUNC_GPIO38>;
+			/* These pins need the R1 R0 value: without it the driver leaves the bootloader's. */
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
 			input-enable;
 		};
 	};

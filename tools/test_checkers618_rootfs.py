@@ -122,7 +122,8 @@ BINS = {
     "tailscaled-arm64": ELF64, "tailscaled-arm64.LICENSE": b"BSD\n", "pryon_stream-arm": ELF32,
     "techo5-gpu-arm": ELF32, "techo5-vdec-arm": ELF32, "techo5-mesa-arm.tar.gz": None,
 }
-MODS = ("mt76x8_wlan.ko", "btmtk.ko", "btmtksdio.ko", "mtk-vcodec-legacy.ko")
+MODS = ("mt76x8_wlan.ko", "btmtk.ko", "btmtksdio.ko", "mtk-vcodec-legacy.ko",
+        "ax88796b.ko", "usbnet.ko", "asix.ko", "ax88179_178a.ko", "cdc_ether.ko", "r8152.ko")
 # The JPEG encoder and what it depends on: of the checkers kernel alone.
 JPEG = ("mtk_jpeg.ko", "mtk-jpeg-enc-hw.ko", "mtk-jpeg-dec-hw.ko", "v4l2-mem2mem.ko")
 KREL = "6.18.56-mt8163-show"
@@ -450,6 +451,11 @@ class TrialSlot(unittest.TestCase):
         vdir = work / "ktree/drivers/media/platform/mediatek/vcodec-legacy"
         vdir.mkdir(parents=True)
         (vdir / "mtk-vcodec-legacy.ko").write_bytes(b"trial vcodec")
+        usb_eth = re.search(r'\nUSB_ETH_KO="[^"]*"\n', bsh).group(0)
+        for f in usb_eth.split('"')[1].split():
+            d = work / "ktree/drivers/net" / f"{f}.ko"
+            d.parent.mkdir(parents=True, exist_ok=True)
+            d.write_bytes(b"trial " + f.encode())
         for n in JPEG:
             d = work / "ktree/drivers/media" / ("v4l2-core" if n.startswith("v4l2") else "platform/mediatek/jpeg")
             d.mkdir(parents=True, exist_ok=True)
@@ -464,7 +470,7 @@ class TrialSlot(unittest.TestCase):
         r = subprocess.run(["bash", "-c", "set -euo pipefail\nfstrip() { cp \"$3\" \"$2\"; }\nSTRIP_KO=(fstrip)\n"
                             "HERE=%s\nBOARD=checkers\nWORK=%s\nOUT=%s/out\nKREL=%s\nRELEASE_KBUILD_ID=%s\n"
                             "KBUILD_BUILD_TIMESTAMP='2026-12-12 10:00:00 UTC'\ncd %s/ktree\n%s\ntrial_rootfs_modules %s %s\n"
-                            % (LINUX / "mt8163/kernel", work, work, KREL, release_id, work, fn.group(0),
+                            % (LINUX / "mt8163/kernel", work, work, KREL, release_id, work, usb_eth + fn.group(0),
                                work / "system.img", out)], capture_output=True, text=True)
         return r, out
 

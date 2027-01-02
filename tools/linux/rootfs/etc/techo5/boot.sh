@@ -375,6 +375,20 @@ if [ -n "${JPEG_ENC_MODULE:-}" ]; then
 	modprobe "$JPEG_ENC_MODULE" 2>/dev/null || log "jpeg encoder: $JPEG_ENC_MODULE did not load; the cores encode"
 fi
 
+# USB Ethernet on the Shows on 6.18: the USB port is a host when an adapter was plugged in at the boot (its ID pin, kernel
+# patch 0081), and only then are the drivers loaded. Nothing loads a module by itself on this kernel, and the ASIX
+# adapters' own PHY driver has to be there before them. An adapter that gets its power later is found then.
+t5_usb_ethernet() {
+	[ -e "/lib/modules/$(uname -r)/extra/r8152.ko" ] || return 0
+	set -- /sys/bus/usb/devices/usb[0-9]*
+	[ -e "$1" ] || return 0
+	log "usb: the port is a host; loading the Ethernet drivers"
+	for m in ax88796b asix ax88179_178a cdc_ether r8152; do
+		modprobe "$m" 2>/dev/null || log "usb: $m did not load"
+	done
+}
+t5_usb_ethernet
+
 # --- Screen: the daemon paints it (feature/display); the bootloader's logo, or the mark above, stays until then.
 # `fbprobe -hold 1m` is still there for a bare-panel check from the console.
 

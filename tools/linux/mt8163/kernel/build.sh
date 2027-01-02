@@ -534,6 +534,7 @@ fi
 # cronos, checkers and crown: the module tree of the 6.18 root filesystem (tools/linux/cronos618 for cronos): the Wi-Fi driver (Stage M0)
 # and the Bluetooth modules (btmtk.ko, then btmtksdio.ko, loaded after wlan0), debug sections off.
 # mkrootfs.sh runs depmod over it. Display, sound and everything else are built in on the release kernel.
+USB_ETH_KO="phy/ax88796b usb/usbnet usb/asix usb/ax88179_178a usb/cdc_ether usb/r8152"
 if { [ "$BOARD" = cronos ] || [ "$BOARD" = checkers ] || [ "$BOARD" = crown ]; } && [ -n "${EFF_AMZSRC:-}" ]; then
 	RMOD=$WORK/rootfs-modules
 	rm -rf "$RMOD" && mkdir -p -m 0755 "$RMOD/lib/modules/$KREL/extra" "$RMOD/etc/techo5"
@@ -554,6 +555,11 @@ if { [ "$BOARD" = cronos ] || [ "$BOARD" = checkers ] || [ "$BOARD" = crown ]; }
 	vko=drivers/media/platform/mediatek/vcodec-legacy/mtk-vcodec-legacy.ko
 	[ -f "$vko" ] || { echo "$vko was not built (CONFIG_VIDEO_MEDIATEK_MT8163_VCODEC_LEGACY=m)" >&2; exit 1; }
 	"${STRIP_KO[@]}" -o "$RMOD/lib/modules/$KREL/extra/mtk-vcodec-legacy.ko" "$vko"
+	# The USB Ethernet drivers (mt8163-show.config), which boot.sh loads when the USB port is a host (patch 0081)
+	for f in $USB_ETH_KO; do
+		[ -f "drivers/net/$f.ko" ] || { echo "drivers/net/$f.ko was not built (see mt8163-show.config)" >&2; exit 1; }
+		"${STRIP_KO[@]}" -o "$RMOD/lib/modules/$KREL/extra/${f##*/}.ko" "drivers/net/$f.ko"
+	done
 	# checkers: the JPEG encoder (CONFIG_VIDEO_MEDIATEK_JPEG=m), the H.264 encoder
 	# (CONFIG_VIDEO_MEDIATEK_MT8163_VENC=m) and what they depend on
 	if [ "$BOARD" = checkers ]; then
@@ -995,6 +1001,10 @@ trial_rootfs_modules() {
 	f=drivers/media/platform/mediatek/vcodec-legacy/mtk-vcodec-legacy.ko
 	[ -f "$f" ] || { echo "$f was not built (CONFIG_VIDEO_MEDIATEK_MT8163_VCODEC_LEGACY=m)" >&2; return 1; }
 	"${STRIP_KO[@]}" -o "$R/$x/mtk-vcodec-legacy.ko" "$f"
+	for f in $USB_ETH_KO; do # as in the release's modules, above
+		[ -f "drivers/net/$f.ko" ] || { echo "drivers/net/$f.ko was not built (see mt8163-show.config)" >&2; return 1; }
+		"${STRIP_KO[@]}" -o "$R/$x/${f##*/}.ko" "drivers/net/$f.ko"
+	done
 	if [ "$BOARD" = checkers ]; then # as in the release's modules, above
 		for f in v4l2-core/v4l2-mem2mem platform/mediatek/jpeg/mtk-jpeg-enc-hw \
 			platform/mediatek/jpeg/mtk-jpeg-dec-hw platform/mediatek/jpeg/mtk_jpeg; do
