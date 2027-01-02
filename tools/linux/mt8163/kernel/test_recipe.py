@@ -238,12 +238,12 @@ def parse_patch_targets(patch_text: str) -> tuple[list[str], list[str]]:
 
 def test_patches(ktree: Path) -> Path:
     patches = sorted((HERE / "patches").glob("*.patch"))
-    assert len(patches) == 105, (
-        "Expected 105 MT8163 patches (83 shared, 0110..0118 for rook, 0120 for checkers trials and the Spot's "
+    assert len(patches) == 106, (
+        "Expected 106 MT8163 patches (84 shared, 0110..0118 for rook, 0120 for checkers trials and the Spot's "
         f"diagnostic build, 0130..0135 for checkers, 0136..0139 and 0141 for crown, 0140 with 0133..0135 for the Spot's screen trial), found {len(patches)}"
     )
     nums = [p.name[:4] for p in patches]
-    shared = [f"{n:04}" for n in range(1, 81) if n != 42] + ["0090", "0091", "0092", "0100"]
+    shared = [f"{n:04}" for n in range(1, 82) if n != 42] + ["0090", "0091", "0092", "0100"]
     assert nums == shared + [f"{n:04}" for n in range(110, 119)] + ["0120", "0130", "0131", "0132", "0133", "0134", "0135", "0136", "0137", "0138", "0139", "0140", "0141"], f"unexpected patch numbering: {nums}"
 
     tmp_dir = Path(tempfile.mkdtemp(prefix="techo5-mt8163-stage-"))
@@ -3934,6 +3934,38 @@ def test_button_pulls(ktree: Path, patched: Path) -> None:
     print("PASS: checkers and crown button and mute latch pins pulled up, R1 R0 = 0 1 (real trees)")
 
 
+def test_usb_id_pin(ktree: Path, patched: Path) -> None:
+    """The three Shows: the USB port is a peripheral whose ID pin (GPIO 38, pulled up) can make it a host at the boot
+    (patch 0081). On every board tree, and not on the Spot, whose node has no ID pin."""
+    glue = (patched / "drivers/usb/musb/mediatek.c").read_text()
+    probe = glue[glue.index("static int mtk_musb_probe("):]
+    assert probe.index("switch (pdata->mode)") < probe.index("mtk_musb_id_grounded(dev)") < probe.index("platform_device_register_full(")
+    pack = load_module("mt8163_pack_usb", HERE / "pack.py")
+    chk = load_module("mt8163_check_boot_usb", HERE / "check-boot.py")
+    bindings = (ktree / "include/dt-bindings/pinctrl/mt65xx.h").read_text()
+    r1r0_01 = int(re.search(r"#define MTK_PUPD_SET_R1R0_01\s+(\d+)", bindings).group(1))
+    for board in ("checkers", "cronos", "crown", "rook"):
+        dtb = compile_board_trees(ktree, patched, board)
+        if dtb is None:
+            print("SKIP: USB ID pin on the real trees (no cpp or dtc on this host)")
+            return
+        for idx, blob in enumerate(pack.split_fdt_blobs(dtb)):
+            fdt = chk.parse_fdt_props(blob)
+            usb = [v for k, v in fdt.items() if k.endswith("/usb@11200000")]
+            assert len(usb) == 1 and usb[0]["dr_mode"] == b"peripheral\0", (board, idx, usb)
+            if board == "rook":
+                assert "id-gpios" not in usb[0], (board, idx)
+                continue
+            pio = chk.pin_controllers(fdt)[0]
+            assert usb[0]["id-gpios"] == fdt[pio]["phandle"] + struct.pack(">II", 38, 0), (board, idx, usb)
+            uses = chk.pin_state_uses(fdt, pio, 38)
+            # Not a "default" state: an error there would fail the probe, and the console with it.
+            assert len(uses) == 1 and usb[0]["pinctrl-names"] == b"id\0", (board, idx, uses)
+            props = fdt[uses[0][2]]
+            assert props.get("bias-pull-up") == struct.pack(">I", r1r0_01) and "input-enable" in props, (board, idx, props)
+    print("PASS: the Shows' USB port: peripheral, with its ID pin (GPIO 38) pulled up (real trees)")
+
+
 def test_pin_report(patched: Path) -> None:
     """The checkers trial kernels and the Spot's diagnostic kernel (DIAG=1) log what GPIO34/35 and the SYM827
     are set to (patch 0120, read only). The Spot's release kernel is built without the patch, and no release
@@ -4053,6 +4085,7 @@ def main() -> int:
         test_checkers_display_start(ktree, patched)
         test_vsel_pin(ktree, patched)
         test_button_pulls(ktree, patched)
+        test_usb_id_pin(ktree, patched)
         test_sysinit = load_module("mt8163_test_sysinit_main", HERE / "test_sysinit.py")
         test_sysinit.test_extract_and_install()
         test_sysinit.test_init_static_and_lib()

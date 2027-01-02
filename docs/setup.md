@@ -4444,6 +4444,33 @@ stops it at shutdown: write it to run for as long as the device is up, or to han
 supervision. A script that does not exit is not waited for, and one that fails cannot hold up the
 daemon.
 
+#### A USB Ethernet adapter on an Echo Show
+
+An Echo Show 5 (both generations) or an Echo Show 8 1st gen can use a USB Ethernet adapter on its micro-USB port. We
+don't have one here to test with.
+
+- The adapter needs its own power, as the ones for a Fire TV Stick have. The Show gives no power on that port.
+- Plug it in, then restart the Show. On Linux 6.18 the Show looks for an adapter only when it starts.
+- Adapters with a Realtek RTL8152 or RTL8153, an ASIX AX88772 or AX88179, or one that is a standard CDC Ethernet
+  device have a driver.
+- While an adapter is in, the USB console is off. Take it out and restart to get the console back.
+- Use it on a Show with no Wi-Fi network saved. With one saved, the two get in each other's way: either can lose its
+  address, and the Show still restarts by itself after 15 minutes without Wi-Fi.
+- The Show's firewall covers Wi-Fi only, not the adapter.
+
+The adapter is `eth0`. A few plain CDC Ethernet ones are `usb0`. Nothing asks for an address on it by itself. This
+`rc.local` does:
+
+```sh
+#!/bin/sh
+n=0; while [ $n -lt 15 ] && [ ! -d /sys/class/net/eth0 ]; do sleep 1; n=$((n+1)); done
+[ -d /sys/class/net/eth0 ] || exit 0
+ip link set eth0 up
+udhcpc -i eth0 -b -t 10 -p /run/udhcpc.eth0.pid -s /etc/techo5/udhcpc.sh
+```
+
+#### Which builds run it
+
 Every build that boots TECHO5's Linux runs it: the Echo Show builds (Show 8 2nd gen included), the
 Skylight and the Echo Spot, and the TECHO5 Dot builds for the Echo Dot 2nd gen, the Echo 2nd gen, the
 Echo Dot 3rd gen and the Echo Input. On the Dot builds it is started last, after the daemon has been

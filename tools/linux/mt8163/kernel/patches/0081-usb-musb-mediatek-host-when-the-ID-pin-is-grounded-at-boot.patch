@@ -1,0 +1,110 @@
+From: HuskerMinion <28571744+HuskerMinion@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] usb: musb: mediatek: a host for this boot when the ID pin is grounded
+
+The Echo Shows' micro-USB port is a peripheral: the serial console. Amazon's
+4.9 kernel makes it a host when the ID pin (GPIO 38, iddig_gpio) is grounded,
+and people use that for USB Ethernet adapters with their own power.
+
+Read the pin once, in the probe, when the node has id-gpios. Grounded: the
+controller starts with the fixed host mode, as usb1 does on the Echo Spot.
+Anything else (no such property, a floating pin, an error): peripheral, with
+nothing changed. The pin's pull-up is a pinctrl state named "id", not
+"default": an error in a default state fails the probe, and the console is
+lost. Nothing switches later, so an adapter needs a restart.
+
+A role switch at run time (dr_mode "otg") is not used. With no xceiv,
+musb_gadget_start() puts the port back into device mode whatever the role
+is, so the console's gadget would take the port from an adapter that is
+plugged in at the boot. And the T-PHY's forced VBUS bits, cleared for OTG,
+are not set again for device mode.
+
+Origin: TECHO5, from Amazon's GPL 4.9 source (iddig_gpio); not yet run on a device
+Signed-off-by: HuskerMinion <28571744+HuskerMinion@users.noreply.github.com>
+---
+
+diff --git a/drivers/usb/musb/mediatek.c b/drivers/usb/musb/mediatek.c
+--- a/drivers/usb/musb/mediatek.c
++++ b/drivers/usb/musb/mediatek.c
+@@ -8,10 +8,13 @@
+  */
+ 
+ #include <linux/clk.h>
++#include <linux/delay.h>
+ #include <linux/dma-mapping.h>
++#include <linux/gpio/consumer.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+ #include <linux/of_platform.h>
++#include <linux/pinctrl/consumer.h>
+ #include <linux/platform_device.h>
+ #include <linux/usb/role.h>
+ #include "musb_core.h"
+@@ -393,6 +396,52 @@
+ 	.dma_mask = DMA_BIT_MASK(32),
+ };
+ 
++/*
++ * A peripheral port with id-gpios is a host for this boot when the ID pin is grounded at the probe, as the plug
++ * of a USB host adapter does. Read once, never switched later. Whatever goes wrong, the port stays peripheral.
++ */
++static bool mtk_musb_id_grounded(struct device *dev)
++{
++	struct pinctrl_state *state;
++	struct gpio_desc *id;
++	struct pinctrl *p;
++	int i, val;
++
++	if (!device_property_present(dev, "id-gpios"))
++		return false;
++
++	/* The pull-up is a state of its own: an error in a "default" one would fail the probe. */
++	p = devm_pinctrl_get(dev);
++	if (IS_ERR(p)) {
++		dev_warn(dev, "no pin control (%ld), staying peripheral\n", PTR_ERR(p));
++		return false;
++	}
++	state = pinctrl_lookup_state(p, "id");
++	val = IS_ERR(state) ? PTR_ERR(state) : pinctrl_select_state(p, state);
++	if (val) {
++		dev_warn(dev, "ID pin not pulled up (%d), staying peripheral\n", val);
++		return false;
++	}
++
++	id = devm_gpiod_get(dev, "id", GPIOD_IN);
++	if (IS_ERR(id)) {
++		dev_warn(dev, "no ID pin (%ld), staying peripheral\n", PTR_ERR(id));
++		return false;
++	}
++
++	/* The pull-up was set just now. Grounded is low on every one of five reads. */
++	for (i = 0; i < 5; i++) {
++		usleep_range(4000, 5000);
++		val = gpiod_get_value_cansleep(id);
++		if (val) {
++			if (val < 0)
++				dev_warn(dev, "ID pin not read (%d), staying peripheral\n", val);
++			return false;
++		}
++	}
++	return true;
++}
++
+ static int mtk_musb_probe(struct platform_device *pdev)
+ {
+ 	struct musb_hdrc_platform_data *pdata;
+@@ -452,6 +501,14 @@
+ 		return dev_err_probe(dev, PTR_ERR(glue->phy),
+ 				"fail to getting phy\n");
+ 
++	if (IS_ENABLED(CONFIG_USB_MUSB_DUAL_ROLE) && pdata->mode == USB_DR_MODE_PERIPHERAL &&
++	    mtk_musb_id_grounded(dev)) {
++		dev_info(dev, "ID pin grounded: USB host until the next restart\n");
++		pdata->mode = USB_DR_MODE_HOST;
++		glue->phy_mode = PHY_MODE_USB_HOST;
++		glue->role = USB_ROLE_HOST;
++	}
++
+ 	platform_set_drvdata(pdev, glue);
+ 	pm_runtime_enable(dev);
+ 	pm_runtime_get_sync(dev);

@@ -304,6 +304,42 @@ class HardwareVideoDecoder(unittest.TestCase):
             if p.parts[-5] not in ("cronos618", "checkers618", "crown618"):
                 self.assertNotIn("VENDOR_VDEC_STORE", p.read_text(), p)
 
+    def test_usb_ethernet_drivers(self):
+        """boot.sh loads the drivers only with the modules and a USB host there, the ASIX PHY's before asix."""
+        boot = (LINUX / "rootfs/etc/techo5/boot.sh").read_text()
+        fn = re.search(r"\nt5_usb_ethernet\(\) \{\n.*?\n\}\n", boot, re.S).group(0)
+        self.assertIn("\nt5_usb_ethernet\n", boot)
+        build = (LINUX / "mt8163/kernel/build.sh").read_text()
+        built = [k.split("/")[1] for k in re.search(r'USB_ETH_KO="([^"]*)"', build).group(1).split()]
+        want = ["ax88796b", "asix", "ax88179_178a", "r8152", "cdc_ether"]
+        self.assertEqual(sorted(built), sorted(want + ["usbnet"]))  # usbnet comes with the others
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            sh = fn.replace("/lib/modules/", f"{t}/lib/modules/").replace("/sys/bus/", f"{t}/sys/bus/")
+            run = lambda: subprocess.run(
+                ["sh", "-euc", 'log() { :; }\nuname() { echo K; }\nmodprobe() { echo "$1"; [ "$1" != asix ]; }\n' + sh + "t5_usb_ethernet"],
+                check=True, capture_output=True, text=True).stdout.split()
+            (t / "sys/bus/usb/devices/usb1").mkdir(parents=True)
+            self.assertEqual(run(), [])  # a USB host without these modules: the Echo Spot, 4.9
+            (t / "lib/modules/K/extra").mkdir(parents=True)
+            (t / "lib/modules/K/extra/r8152.ko").write_text("x")
+            self.assertEqual(run(), want)  # one that fails does not stop the others
+            (t / "sys/bus/usb/devices/usb1").rmdir()
+            self.assertEqual(run(), [])  # the port is a peripheral, as without an adapter
+
+    def test_clock_without_wifi(self):
+        """With no Wi-Fi network saved, the keeper sets the clock when there is another network, and only then."""
+        boot = (LINUX / "rootfs/etc/techo5/boot.sh").read_text()
+        part = re.search(r"\n\t\tif ! grep -q '\^network=\{' .*?\n\t\tfi\n", boot, re.S).group(0)
+        for route, saved, want in (("default via 198.51.100.1 dev eth0", "", ["clock"]), ("", "", []),
+                                   ("default via 198.51.100.1 dev eth0", "network={\n", ["later"])):
+            with tempfile.TemporaryDirectory() as t:
+                (Path(t) / "wpa_supplicant.conf").write_text(saved)
+                out = subprocess.run(["sh", "-uc", f'LOGDIR={t}\nWIFI_MODULE=m\npidof() {{ echo 1; }}\nip() {{ echo "{route}"; }}\n'
+                                      't5_clock_keep() { echo clock; }\nfor i in 1; do' + part + "echo later\ndone"],
+                                     check=True, capture_output=True, text=True).stdout.split()
+            self.assertEqual(out, want)
+
     def test_module_is_in_the_tree_modprobe_indexes(self):
         build = (LINUX / "mt8163/kernel/build.sh").read_text()
         self.assertIn('"$RMOD/lib/modules/$KREL/extra/mtk-vcodec-legacy.ko"', build)  # extra/, which mkrootfs.sh depmods
