@@ -1496,9 +1496,10 @@ func (p *Player) Run(ctx context.Context) error {
 				// The canceller subtracts what the room actually hears. On a split board that is the drivers
 				// after the crossover, EQ and limiters (spreadDrivers), not the pre-split stereo: sum them
 				// into the reference so it carries the DSP'd spectrum, with the split's own latency (already
-				// in the driver samples) accounted for.
+				// in the driver samples) accounted for. Measured on the Studio only: the Echo 4th gen, which
+				// comes here when its loopback does not open, keeps the stereo it has always had.
 				ref := sent
-				if cur.chans() != Channels {
+				if layout.Octave() && cur.chans() != Channels {
 					p.aecRef = downmixRef(p.spread, cur.chans(), p.refSign, p.aecRef[:0])
 					ref = p.aecRef
 				}
