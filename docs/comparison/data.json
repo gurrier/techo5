@@ -7685,6 +7685,16 @@
     "line": "Echo, Plus, Input and Pop"
    },
    {
+    "id": "echo-3",
+    "name": "Echo 3rd gen",
+    "lacks": [
+     "screen",
+     "camera"
+    ],
+    "group": "echo",
+    "line": "Echo, Plus, Input and Pop"
+   },
+   {
     "id": "echo-plus-2",
     "name": "Echo Plus 2nd gen",
     "lacks": [
@@ -8375,6 +8385,11 @@
      "yes",
      "lidar: TECHO5 Dot since dot-v1.0.120; unlocked first with davidwatters' echo-plus-2-unlock, USB wires on its board, then tools/install-lidar.py; Fire OS stays in slot A; Linux 7.3 from LeagueRaINi's lidar-mainline; a Zigbee or Thread radio for Home Assistant, with no Zigbee or Thread device paired through it yet; two units, one of them installed from Windows",
      "https://github.com/HuskerMinion/techo5-dot/blob/dot-v1.0.120/docs/install-lidar.md"
+    ],
+    "echo-3": [
+     "progress",
+     "pascal (R9P2A5): in no release yet; runs on one unit, the maintainer's own; the unlock tool it needs does not support this model yet",
+     ""
     ]
    },
    "view-assist": {
