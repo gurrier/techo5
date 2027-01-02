@@ -55,6 +55,34 @@ func TestOnlyTheCrumpetUpdatesInPlace(t *testing.T) {
 	}
 }
 
+// The Echo 3rd gen has the 2019 Dot 3's store, so it updates the same way, from a build and a guide of its own.
+func TestTheEcho3UpdatesAsTheCrumpetDoes(t *testing.T) {
+	set(t, &inPlaceBoard, inPlaceBoard)
+	set(t, &inPlaceSuffix, inPlaceSuffix)
+	set(t, &deltaBoard, deltaBoard)
+	set(t, &markedBoard, markedBoard)
+	set(t, &memFloor, memFloor)
+	set(t, &fsRatio, fsRatio)
+	set(t, &creditShare, creditShare)
+	set(t, &wakeAsideBoard, wakeAsideBoard)
+
+	inPlaceForPascal(false)
+	if inPlaceBoard || deltaBoard {
+		t.Fatal("another board was made one that updates in place")
+	}
+	inPlaceForPascal(true)
+	if !inPlaceBoard || !deltaBoard || creditShare != crumpetCredit || memFloor != 100<<20 || !wakeAsideBoard {
+		t.Errorf("inPlaceBoard %v, deltaBoard %v, creditShare %d, memFloor %d, wakeAsideBoard %v", inPlaceBoard, deltaBoard, creditShare, memFloor, wakeAsideBoard)
+	}
+	// Its rootfs has a key of its own, so there is no mark to look for.
+	if markedBoard != "" {
+		t.Errorf("it looks for the mark %q", markedBoard)
+	}
+	if g := noRoomGuide(); !strings.Contains(g, "install-pascal.md") {
+		t.Errorf("noRoomGuide %q does not name its guide", g)
+	}
+}
+
 // The crumpet's second update, with the sizes measured on one after its first, and a second large program
 // (techo5-librespot) changed as well as the daemon: it fits once the other slot is emptied, which three
 // quarters, counted everywhere once, would not say.

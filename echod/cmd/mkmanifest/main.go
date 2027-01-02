@@ -40,6 +40,9 @@ func main() {
 		// internal/update/arch_donut.go).
 		armDonut    = flag.String("arm-donut", "", "the Echo Dot 3rd gen build (-tags dot,donut), hashed and measured")
 		rootfsDonut = flag.String("rootfs-arm-donut", "", "the Echo Dot 3rd gen rootfs tarball, hashed and measured")
+		// The Echo 3rd gen (pascal), likewise ("arm-pascal", internal/update/arch_pascal.go).
+		armPascal    = flag.String("arm-pascal", "", "the Echo 3rd gen build (-tags dot,donut,pascal), hashed and measured")
+		rootfsPascal = flag.String("rootfs-arm-pascal", "", "the Echo 3rd gen rootfs tarball, hashed and measured")
 		// The Echo Dot 5th gen (cannoli), likewise ("arm-cannoli", internal/update/arch_cannoli.go).
 		armCannoli    = flag.String("arm-cannoli", "", "the Echo Dot 5th gen build (-tags dot,cannoli), hashed and measured")
 		rootfsCannoli = flag.String("rootfs-arm-cannoli", "", "the Echo Dot 5th gen rootfs tarball, hashed and measured")
@@ -113,6 +116,7 @@ func main() {
 		"arm":           *arm,
 		"arm-dot":       *armDot,
 		"arm-donut":     *armDonut,
+		"arm-pascal":    *armPascal,
 		"arm-cannoli":   *armCannoli,
 		"arm-brownie":   *armBrownie,
 		"arm64-brownie": *arm64Brownie,
@@ -125,6 +129,7 @@ func main() {
 		"arm":              *rootfs,
 		"arm-dot":          *rootfsDot,
 		"arm-donut":        *rootfsDonut,
+		"arm-pascal":       *rootfsPascal,
 		"arm-cannoli":      *rootfsCannoli,
 		"arm-brownie":      *rootfsBrownie,
 		"arm64-brownie":    *rootfsArm64Brownie,
@@ -383,7 +388,7 @@ func runDelta(m update.Manifest, from string, builds map[string]string, rootfses
 		}
 	}
 	if m.Version == "" || from == "" || !hasBuild {
-		return fmt.Errorf("mkmanifest: -version, -from and at least one of -arm64/-arm/-arm-dot/-arm-donut/-arm-cannoli/-arm-brownie/-arm64-brownie/-arm-laser/-arm64-churro/-arm64-lidar/-arm-spot are required")
+		return fmt.Errorf("mkmanifest: -version, -from and at least one of -arm64/-arm/-arm-dot/-arm-donut/-arm-pascal/-arm-cannoli/-arm-brownie/-arm64-brownie/-arm-laser/-arm64-churro/-arm64-lidar/-arm-spot are required")
 	}
 	if err := checkVersion(m.Version); err != nil {
 		return err

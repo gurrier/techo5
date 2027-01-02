@@ -212,6 +212,44 @@ func TestTheDot3IsKeyedApartFromTheDot2(t *testing.T) {
 	}
 }
 
+// The Echo 3rd gen's build drives another speaker and other microphones than the Dot 3's: each has its own key, and a
+// release with the Dot 3's only offers an Echo 3rd gen nothing.
+func TestTheEcho3IsKeyedApartFromTheDot3(t *testing.T) {
+	dir := t.TempDir()
+	file := func(name string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	out := filepath.Join(dir, "manifest.json")
+	from := "https://example/download/dot-v1.0.123"
+	err := run(update.Manifest{Version: "1.0.123"}, from,
+		map[string]string{"arm-donut": file("echod-arm-donut"), "arm-pascal": file("echod-arm-pascal")},
+		map[string]string{"arm-donut": file("donut.tar.gz"), "arm-pascal": file("pascal.tar.gz")}, nil, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m update.Manifest
+	if err := json.Unmarshal(encoded, &m); err != nil {
+		t.Fatal(err)
+	}
+	if got := m.Binaries["arm-pascal"].URL; got != from+"/echod-arm-pascal" {
+		t.Errorf("pascal binary at %q", got)
+	}
+	if got := m.Rootfs["arm-pascal"].URL; got != from+"/pascal.tar.gz" {
+		t.Errorf("pascal rootfs at %q", got)
+	}
+	if m.Binaries["arm-pascal"].SHA256 == m.Binaries["arm-donut"].SHA256 || m.Rootfs["arm-pascal"].SHA256 == m.Rootfs["arm-donut"].SHA256 {
+		t.Error("the Echo 3rd gen and the Dot 3 share a file")
+	}
+}
+
 // The Echo Dot 4th gen (brownie) sits beside the Dot 2, Dot 3 and Dot 5 on the same Dot channel, each
 // under its own binary and rootfs key so no Dot is ever offered another generation's image.
 func TestTheDot4IsKeyedApartFromTheOtherDots(t *testing.T) {

@@ -77,8 +77,8 @@ func matrixDisplay() []string {
 //
 // On the Echo Pop it is off: the amplifier's volume above 0 dB is gain the kernel refuses
 // (hardware/speaker/paths_churro.go). On the Echo Plus 2nd gen it is off too: no headroom above 0 dB has
-// been measured (hardware/speaker/paths_lidar.go), nor on
-// the Echo 3rd gen (hardware/speaker/paths_pascal.go). The Lenovo Smart Clock Essential has no control for it.
+// been measured (hardware/speaker/paths_lidar.go), nor on the
+// Echo 3rd gen (hardware/speaker/paths_pascal.go). The Lenovo Smart Clock Essential has no control for it.
 // On the Echo Studio it is off as well: its amplifier is not the TAS5805M this control drives
 // (mayHaveTAS5805M is false in hardware/speaker/paths_octave.go), so GainPossible is never true.
 func speakerGain() []string {
