@@ -70,6 +70,10 @@ var AnimationScripts = []string{StartAnimation, StopAnimation}
 // 256 MB of memory, a 32-bit kernel, and NAND under UBI in place of the eMMC, with room for a second root
 // filesystem slot only where it shares files with the first, which the updater asks Crumpet about.
 //
+// The Echo 3rd gen (2019, pascal) is that Dot's SoC, kernel, NAND, ring driver and mute latch with the Echo Plus 2nd
+// gen's sound: seven microphones and a TLV320AIC32x4 on a woofer and a tweeter. It is the Dot 3's build with its own
+// capture and speaker files (-tags dot,donut,pascal).
+//
 // The Echo Dot 5th gen (2022, cannoli) is built apart again (-tags dot,cannoli): an MT8519 on Amazon's
 // 5.4 kernel, its microphones read off UL9 on the speaker's card (card 0) with the HiFi5 DSP left out, a
 // MAX98396 amplifier and an ISSI IS31FL3246 ring, so its capture, speaker and ring are its own; the
@@ -83,6 +87,7 @@ const (
 	boardCupcake = "cupcake"
 	boardCrumpet = "crumpet"
 	boardOctave  = "octave"
+	boardPascal  = "pascal"
 
 	// deviceTypePath is the factory's product id, which Amazon's kernel serves from idme on Fire OS and
 	// on the Linux image alike. It can end in a NUL.
@@ -93,6 +98,7 @@ const (
 	donutTypeID   = "A32DOYMUN6DTXA"
 	cupcakeTypeID = "A1JJ0KFC4ZPNJ3"
 	crumpetTypeID = "A1RABVCI4QCIKC"
+	pascalTypeID  = "A3FX4UWTP28V1P"
 )
 
 // Radar is whether this is the Echo 2nd gen.
@@ -100,8 +106,10 @@ func Radar() bool { return Board == boardRadar }
 
 // Donut is whether this is the Echo Dot 3rd gen's platform (MT8516): the Echo Dot 3rd gen itself, its 2019
 // refresh (crumpet), which has the same parts, or the Echo Input, which is the same board without a
-// speaker. Cupcake tells the Echo Input apart.
-func Donut() bool { return Board == boardDonut || Board == boardCrumpet || Board == boardCupcake }
+// speaker. Cupcake tells the Echo Input apart. The Echo 3rd gen (pascal) is on it too, with a sound of its own.
+func Donut() bool {
+	return Board == boardDonut || Board == boardCrumpet || Board == boardCupcake || Board == boardPascal
+}
 
 // Cupcake is whether this is the Echo Input: the Dot 3's board with a line out in place of the speaker,
 // one LED in place of the ring and no volume keys.
@@ -109,6 +117,10 @@ func Cupcake() bool { return Board == boardCupcake }
 
 // Crumpet is whether this is the Echo Dot 3rd gen's 2019 refresh: the Dot 3's hardware on NAND.
 func Crumpet() bool { return Board == boardCrumpet }
+
+// Pascal is whether this is the Echo 3rd gen: the 2019 Dot 3's board and storage with seven microphones and a
+// larger speaker.
+func Pascal() bool { return Board == boardPascal }
 
 func boardInfo(board string) (string, string, string) {
 	switch board {
@@ -122,6 +134,8 @@ func boardInfo(board string) (string, string, string) {
 		return boardCrumpet, "Echo Dot 3 2019 (crumpet)", "Echo Dot"
 	case boardOctave:
 		return boardOctave, "Echo Studio (octave)", "Echo Studio"
+	case boardPascal:
+		return boardPascal, "Echo 3rd gen (pascal)", "Echo"
 	}
 	return boardBiscuit, "Echo Dot 2 (biscuit)", "Echo Dot"
 }
@@ -180,6 +194,8 @@ func dotBoard(typeID, product string) (board string, ok bool) {
 		return boardCupcake, true
 	case crumpetTypeID:
 		return boardCrumpet, true
+	case pascalTypeID:
+		return boardPascal, true
 	}
 	switch name, _, _ := strings.Cut(cleanID(product), "_"); name {
 	case boardRadar:
@@ -194,6 +210,8 @@ func dotBoard(typeID, product string) (board string, ok bool) {
 		return boardCrumpet, true
 	case boardOctave:
 		return boardOctave, true
+	case boardPascal:
+		return boardPascal, true
 	}
 	return boardBiscuit, false
 }

@@ -1,4 +1,4 @@
-//go:build !(dot && cannoli && brownie && laser) && !(dot && lidar)
+//go:build !(dot && cannoli && brownie && laser) && !(dot && lidar) && !(dot && donut && pascal)
 
 package speaker
 

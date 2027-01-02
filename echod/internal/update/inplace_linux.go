@@ -142,6 +142,15 @@ var (
 			"(docs/install-crumpet.md). It installs the Dot afresh, so its settings and Wi-Fi are erased",
 		oneCopy: true,
 	}
+	// pascalGuide: the Echo 3rd gen installs as the 2019 Dot 3 does.
+	pascalGuide = boardGuide{
+		doc:        "docs/install-pascal.md",
+		inPlace:    "Updates",
+		techo5Only: "Room for updates",
+		newBootB: "run tools/install-pascal.py in techo5-dot again, with the USB wires connected " +
+			"(docs/install-pascal.md). It installs the Echo afresh, so its settings and Wi-Fi are erased",
+		oneCopy: true,
+	}
 	// churroGuide: the Echo Pop installs with its slots on volumes of their own (userdata and system_b),
 	// so its updates go to the other slot. No ramdisk of its own finishes an in-place install yet
 	// (slotctl inplace-apply on boot_b, /run/techo5/inplace), so one stops at the check for it, and there
@@ -165,6 +174,8 @@ func inPlaceGuide() boardGuide {
 		return churroGuide
 	case "-crumpet":
 		return crumpetGuide
+	case "-pascal":
+		return pascalGuide
 	case "-laser":
 		return laserGuide
 	}

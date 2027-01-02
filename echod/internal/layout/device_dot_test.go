@@ -30,6 +30,9 @@ func TestDotBoard(t *testing.T) {
 		// The Echo Dot 3rd gen's 2019 refresh, whose Fire OS calls itself plain "crumpet".
 		{"A1RABVCI4QCIKC\x00", "", boardCrumpet, true},
 		{"", "crumpet\n", boardCrumpet, true},
+		// The Echo 3rd gen, as its idme gave it on a unit (2027-01-01).
+		{"A3FX4UWTP28V1P\x00", "", boardPascal, true},
+		{"", "pascal\n", boardPascal, true},
 		{"AXXXXXXXXXXX", "", boardBiscuit, false},
 		{"", "rook\n", boardBiscuit, false},
 		{"", "", boardBiscuit, false},
@@ -52,6 +55,7 @@ func TestBoardInfo(t *testing.T) {
 		{boardDonut, "donut", "Echo Dot 3 (donut)", "Echo Dot"},
 		{boardCupcake, "cupcake", "Echo Input (cupcake)", "Echo Input"},
 		{boardCrumpet, "crumpet", "Echo Dot 3 2019 (crumpet)", "Echo Dot"},
+		{boardPascal, "pascal", "Echo 3rd gen (pascal)", "Echo"},
 		{"", "biscuit", "Echo Dot 2 (biscuit)", "Echo Dot"},
 	}
 	for _, c := range cases {
@@ -106,6 +110,7 @@ func TestTheDot3sPlatform(t *testing.T) {
 		{boardDonut, true, false, false},
 		{boardCupcake, true, true, false},
 		{boardCrumpet, true, false, true},
+		{boardPascal, true, false, false},
 		{boardBiscuit, false, false, false},
 		{boardRadar, false, false, false},
 	} {

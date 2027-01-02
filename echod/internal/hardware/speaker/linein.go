@@ -1,8 +1,10 @@
 package speaker
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"time"
 
@@ -23,12 +25,16 @@ import (
 type lineInPath struct {
 	device                           int
 	mute, up, unmute, quiet, unroute []kctl
+	// wide is an input the card only opens in 32 bits, which is then made 16 here.
+	wide bool
 }
 
 const (
 	// LineInPeriod is how many stereo frames at Rate a LineIn is read in, 20 ms.
 	LineInPeriod  = Rate / 50
 	lineInPeriods = 10
+	// wideLineInPeriods keeps a 32-bit ring under 32 KB, over which MediaTek's capture refuses it.
+	wideLineInPeriods = 4
 
 	// lineInSettle is how long the input's power and converter get behind the mute.
 	lineInSettle = 150 * time.Millisecond
@@ -52,6 +58,39 @@ var openLineInCapture = func(device int) (lineInCapture, error) {
 		return nil, err // not a nil *alsa.Capture in a non-nil interface
 	}
 	return c, nil
+}
+
+// openWideLineInCapture is openLineInCapture for a wide input.
+var openWideLineInCapture = func(device int) (lineInCapture, error) {
+	c, err := alsa.Open(Card, device, alsa.Config{
+		Channels: Channels, Rate: Rate, Format: alsa.FormatS32_LE, Bits: 32,
+		PeriodSize: LineInPeriod, Periods: wideLineInPeriods,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &narrowed{lineInCapture: c}, nil
+}
+
+// narrowed reads S32_LE as S16_LE, rounded.
+type narrowed struct {
+	lineInCapture
+	wide []byte
+}
+
+func (n *narrowed) Read(b []byte) (int, error) {
+	if len(n.wide) != 2*len(b) {
+		n.wide = make([]byte, 2*len(b))
+	}
+	got, err := n.lineInCapture.Read(n.wide)
+	if err != nil {
+		return 0, err
+	}
+	for i := 0; i+3 < got; i += 4 {
+		v := int64(int32(binary.LittleEndian.Uint32(n.wide[i:])))
+		binary.LittleEndian.PutUint16(b[i/2:], uint16(int16(min((v+1<<15)>>16, math.MaxInt16))))
+	}
+	return got / 2, nil
 }
 
 // LineIn is the jack while it is an input: stereo S16_LE at Rate.
@@ -98,7 +137,11 @@ func (p *Player) openLineIn(b *lineInPath) (*LineIn, error) {
 		undo()
 		return nil, errors.New("line in: its path was not written")
 	}
-	c, err := openLineInCapture(b.device)
+	open := openLineInCapture
+	if b.wide {
+		open = openWideLineInCapture
+	}
+	c, err := open(b.device)
 	if err != nil {
 		undo()
 		return nil, fmt.Errorf("line in: %w", err)

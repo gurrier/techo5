@@ -24,7 +24,19 @@ const (
 	crumpetCredit = 85
 )
 
-func init() { inPlaceForCrumpet(layout.Crumpet()) }
+func init() {
+	inPlaceForCrumpet(layout.Crumpet())
+	inPlaceForPascal(layout.Pascal())
+}
+
+// inPlaceForPascal is the Echo 3rd gen, which has the 2019 Dot 3's storage and memory, so it updates as that one
+// does. Its build is its own, so there is no mark to look for.
+func inPlaceForPascal(pascal bool) {
+	if pascal {
+		inPlaceForCrumpet(true)
+		inPlaceSuffix, markedBoard = "-pascal", ""
+	}
+}
 
 func inPlaceForCrumpet(crumpet bool) {
 	if crumpet {

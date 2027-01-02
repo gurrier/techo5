@@ -14,4 +14,8 @@ func radioHere() bool { return !layout.Donut() && !layout.Lidar() }
 
 // The Echo Pop has no light sensor either; lidar exposes raw visible and IR counts from its TSL2540
 // instead of calibrated lux (sensors_lidar.go).
-func luxHere() bool { return !layout.Donut() && !layout.Churro() && !layout.Lidar() }
+//
+// The Echo 3rd gen (pascal) is a Donut with a light sensor: a TSL2540 whose driver gives lux (als_lux).
+func luxHere() bool {
+	return layout.Pascal() || !layout.Donut() && !layout.Churro() && !layout.Lidar()
+}

@@ -1,6 +1,8 @@
 package speaker
 
 import (
+	"bytes"
+	"encoding/binary"
 	"errors"
 	"slices"
 	"strings"
@@ -238,5 +240,54 @@ func TestTheSpeakerClosingTakesLineInDown(t *testing.T) {
 	if _, err := in.Read(make([]byte, 8)); !errors.Is(err, ErrLineInOver) {
 		t.Errorf("read on: %v", err)
 	}
+	_ = in.Close()
+}
+
+// wideInput is a capture that reads 32-bit samples.
+type wideInput struct {
+	samples []int32
+	err     error
+}
+
+func (w *wideInput) Close() error { return nil }
+func (w *wideInput) Read(b []byte) (int, error) {
+	if w.err != nil {
+		return 0, w.err
+	}
+	for i, v := range w.samples {
+		binary.LittleEndian.PutUint32(b[4*i:], uint32(v))
+	}
+	return 4 * len(w.samples), nil
+}
+
+func TestAWideLineInIsReadAs16Bits(t *testing.T) {
+	n := &narrowed{lineInCapture: &wideInput{samples: []int32{0, 1 << 16, -1 << 16, 1<<31 - 1, -1 << 31, 1 << 15, 1<<15 - 1, -5 << 16}}}
+	b := make([]byte, 16)
+	got, err := n.Read(b)
+	var want []byte
+	for _, v := range []int16{0, 1, -1, 32767, -32768, 1, 0, -5} {
+		want = binary.LittleEndian.AppendUint16(want, uint16(v))
+	}
+	if err != nil || got != 16 || !bytes.Equal(b, want) {
+		t.Errorf("%d bytes %v, %v; want %v", got, b, err, want)
+	}
+	n.lineInCapture = &wideInput{err: alsa.ErrOverrun}
+	if _, err := n.Read(b); !errors.Is(err, alsa.ErrOverrun) {
+		t.Errorf("audio lost is %v", err)
+	}
+}
+
+func TestAWideLineInOpensIn32Bits(t *testing.T) {
+	p, l := lineInPlayer(t)
+	was := openWideLineInCapture
+	t.Cleanup(func() { openWideLineInCapture = was })
+	openWideLineInCapture = func(int) (lineInCapture, error) { l.did = append(l.did, "opened wide"); return l, nil }
+	wide := *testLineIn
+	wide.wide = true
+	in, err := p.openLineIn(&wide)
+	if err != nil {
+		t.Fatal(err)
+	}
+	did(t, "opening", l, "Mute=1", "Power=1", "Route=1", "opened wide", "Mute=0")
 	_ = in.Close()
 }

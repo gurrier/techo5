@@ -37,6 +37,7 @@ var boardDeviceNames = map[string][]string{
 	"radar":          {"radar", "radar_puffin"},
 	"cupcake":        {"cupcake"},
 	"crumpet":        {"crumpet"},
+	"pascal":         {"pascal"},
 	"cannoli":        {"cannoli"},
 	"brownie":        {"brownie", "ganache"}, // ganache: the Echo Dot 4th gen with clock, unchecked
 	"laser":          {"laser"},              // unchecked: the Echo 4th gen, against no real file yet
