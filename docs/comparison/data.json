@@ -8388,7 +8388,7 @@
     ],
     "echo-3": [
      "progress",
-     "pascal (R9P2A5): in no release yet; runs on one unit, the maintainer's own; unlocked with echo-mt8167-installer, which is built from our pull request 54 there, USB wires on pads under its foot, then tools/install-pascal.py; Fire OS stays in slot A",
+     "pascal (R9P2A5): in no release yet; runs on one unit, the maintainer's own, unlocked with the maintainer's own scripts; the guide unlocks with echo-mt8167-installer, built from our pull request 54 there, and no first unlock has been done that way yet; USB wires on pads under its foot, then tools/install-pascal.py; Fire OS stays in slot A",
      ""
     ]
    },

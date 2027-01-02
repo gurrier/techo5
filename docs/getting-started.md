@@ -23,7 +23,7 @@ buy second-hand, go by that label. The listing, the box and the serial number ca
 | Echo, 2nd gen (2017) | XC56PY | `radar` | [Echo 2nd gen](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-radar.md) | Harder: you open it up |
 | Echo Dot, 3rd gen (2018) | D9N29T | `donut` | [Echo Dot 3rd gen](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-donut.md) | Harder: you solder wires |
 | Echo Dot, 3rd gen (2019) | C78MP8 | `crumpet` | [Echo Dot 3rd gen, 2019](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-crumpet.md) | Harder: you solder wires |
-| Echo, 3rd gen (2019) | R9P2A5 | `pascal` | [Echo 3rd gen](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-pascal.md) | Harder: you wire up USB and build the unlock tool. New, run on one unit |
+| Echo, 3rd gen (2019) | R9P2A5 | `pascal` | [Echo 3rd gen](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-pascal.md) | Harder: you wire up USB and build the unlock tool. New, run on one unit; needs a release newer than dot-v1.0.122 |
 | Echo Input (2018) | C1125P | `cupcake` | [Echo Input](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-cupcake.md) | Moderate |
 | Echo Plus, 2nd gen (2018) | L9D29R | `lidar` | [Echo Plus 2nd gen](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-lidar.md) | Harder: you wire up USB. New, run on one unit |
 | Echo Dot, 4th gen (2020) | B7W64E | `brownie` | [Echo Dot 4th gen](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/install-brownie.md) | Harder: you wire up USB |
