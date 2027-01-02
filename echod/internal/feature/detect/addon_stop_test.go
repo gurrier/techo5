@@ -48,6 +48,7 @@ func TestReportAddonStop(t *testing.T) {
 		trigger:   func(int, time.Time, uint64, bool, func(open func())) {},
 		sounding:  func() bool { return sounding },
 		interrupt: func() { interrupts++ },
+		cutReply:  func() bool { return false },
 	}
 	stop := func(word string, endSample uint64) (int, string) {
 		t.Helper()
@@ -366,5 +367,50 @@ func TestReportVendorStop(t *testing.T) {
 	takesHeld, ringing = true, true
 	if slot, reason := d.reportVendorStop("vendor_alexa"); slot != 1 || reason != "" || interrupts != 2 {
 		t.Fatalf("vendor stop during takes over ring: got (%d, %q), interrupts=%d", slot, reason, interrupts)
+	}
+}
+
+// Over a reply the word itself has cut the sound off by the time its stop is reported: that stop ends the turn the
+// word opened, once, though nothing sounds and though TECHO5's own stop word has just heard the same "stop".
+func TestReportVendorStopOverACutReply(t *testing.T) {
+	d, _ := newAddonDetectRig(t)
+	if err := d.engine.Use(0, wake.Model{ID: "vendor_alexa", Phrase: "Alexa (Amazon's engine)", Kind: wake.KindVendor}); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
+	cut, stops, interrupts := true, 0, 0
+	d.addonGates = &addonWakeGates{
+		now:          func() time.Time { return now },
+		muted:        func() bool { return false },
+		softwareCut:  func() bool { return false },
+		listening:    func() bool { return true },
+		turnOpen:     func() bool { return true },
+		canAnswer:    func(int) bool { return true },
+		phoneState:   func() phone.State { return phone.State{Phase: phone.Idle} },
+		farEnd:       func() bool { return false },
+		farAudible:   func() bool { return false },
+		nearOverEcho: func() bool { return false },
+		talkBack:     func() bool { return false },
+		ringing:      func() bool { return false },
+		takes:        func() bool { return false },
+		stopHang:     func() bool { return false },
+		commands:     func() int { return 0 },
+		sounding:     func() bool { return false },
+		interrupt:    func() { interrupts++ },
+		cutReply:     func() bool { return cut },
+		stopCut:      func() { stops++ },
+	}
+	d.noteVendorWake("vendor_alexa")
+	d.ownStop()
+	if slot, reason := d.reportVendorStop("vendor_alexa"); slot != 1 || reason != "" || stops != 1 || interrupts != 0 {
+		t.Fatalf("got (%d, %q), stops=%d interrupts=%d, want the cut turn stopped once", slot, reason, stops, interrupts)
+	}
+	if slot, _ := d.reportVendorStop("vendor_alexa"); slot != 0 || stops != 1 {
+		t.Fatalf("one wake stopped twice: slot %d, stops %d", slot, stops)
+	}
+	cut = false
+	d.noteVendorWake("vendor_alexa")
+	if slot, _ := d.reportVendorStop("vendor_alexa"); slot != 0 || stops != 1 {
+		t.Fatal("a stop with nothing sounding and no reply cut off was taken")
 	}
 }

@@ -494,6 +494,10 @@ type conversation struct {
 	quietAt    time.Time
 	soundEnded atomic.Int64
 
+	// cutReplyAt is when a wake word last cut off a reply this device was speaking, in Unix nanoseconds
+	// and zero for never: the stop of "<word>, stop" comes after that, off this goroutine (CutReply).
+	cutReplyAt atomic.Int64
+
 	// replyEnded is when this device last finished speaking a reply (replyOver), in Unix nanoseconds
 	// and zero for never, for a reader off the loop (spokeSince). It is not quietAt: that also moves
 	// for a failure tone and for any sound a cancel stopped, and neither is speech.
@@ -1586,6 +1590,9 @@ func (c *conversation) start(n nextTurn) (started bool) {
 
 	if c.phase != phaseIdle {
 		slog.Info("conversation interrupted", "was", c.phase, "from", c.slot+1, "slot", slot+1)
+		if n.woke && c.phase == phaseReplying {
+			c.cutReplyAt.Store(c.now().UnixNano())
+		}
 		c.sound.Silence()
 		// A wake sound played at the word (#727) and still sounding has just been cut with the rest: the
 		// turn chimes again as it opens, or it would open with no sound at all.

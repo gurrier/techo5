@@ -89,6 +89,9 @@ type addonWakeGates struct {
 	trigger      func(slot int, at time.Time, token uint64, hold bool, gate func(open func()))
 	sounding     func() bool
 	interrupt    func()
+	// cutReply is whether a wake word has just cut a reply off, and stopCut ends the turn it opened.
+	cutReply func() bool
+	stopCut  func()
 }
 
 func (d *Detect) gates() addonWakeGates {
@@ -159,6 +162,12 @@ func (d *Detect) gates() addonWakeGates {
 	}
 	if g.interrupt == nil {
 		g.interrupt = func() { voice.Get().Interrupt() }
+	}
+	if g.cutReply == nil {
+		g.cutReply = func() bool { return voice.Get().CutReply() }
+	}
+	if g.stopCut == nil {
+		g.stopCut = func() { voice.Get().StopCut() }
 	}
 	return g
 }
@@ -425,7 +434,9 @@ func (d *Detect) stopAfterWake(consume func() bool, logAccept func()) (bool, str
 	if routeFor(StopSlot, h) != routeInterrupt {
 		return false, "device is busy on a call, camera talk-back, or recording"
 	}
-	if !g.sounding() {
+	// The word itself cuts a reply off, so over one nothing sounds by the time its stop is heard (#1462).
+	cut := !g.sounding()
+	if cut && !g.cutReply() {
 		return false, "nothing is sounding to stop"
 	}
 
@@ -434,7 +445,8 @@ func (d *Detect) stopAfterWake(consume func() bool, logAccept func()) (bool, str
 	now := g.now()
 	d.addonMu.Lock()
 	ok := consume()
-	already := !d.ownStopAt.IsZero() && now.Sub(d.ownStopAt) < stopOverlap
+	// Over a reply that was cut off TECHO5's own stop word found nothing to stop.
+	already := !cut && !d.ownStopAt.IsZero() && now.Sub(d.ownStopAt) < stopOverlap
 	if ok && !already {
 		d.addonStopAt = now
 	}
@@ -449,7 +461,11 @@ func (d *Detect) stopAfterWake(consume func() bool, logAccept func()) (bool, str
 	if logAccept != nil {
 		logAccept()
 	}
-	g.interrupt()
+	if cut {
+		g.stopCut()
+	} else {
+		g.interrupt()
+	}
 	return true, ""
 }
 

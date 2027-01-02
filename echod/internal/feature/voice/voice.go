@@ -692,6 +692,26 @@ func (v *Voice) Sounding() bool {
 	return v.turn.inLive.Load() || ring.IsSounding() || speaker.Sound().Busy() || speaker.Get().VoiceSounding() || videoRunning() || musicPlaying()
 }
 
+// cutReplyFor is how long after a wake word cut a reply off the "stop" said with it can still be reported: an
+// engine takes one up to 2 s after its word, and the report has a way to come.
+const cutReplyFor = 3 * time.Second
+
+// CutReply reports whether a wake word has just cut off a reply here, and the turn it opened has no answer yet.
+// The word silences the reply before the "stop" of "<word>, stop" is heard, so nothing sounds by then (#1462).
+func (v *Voice) CutReply() bool {
+	at := v.turn.cutReplyAt.Load()
+	ago := time.Duration(v.turn.now().UnixNano() - at)
+	return at != 0 && ago >= 0 && ago < cutReplyFor && v.turn.Phase() != phaseReplying // below 0 the clock was set back
+}
+
+// StopCut is the "stop" of "<word>, stop" over a reply the word has already cut off (CutReply): it ends the turn
+// the word opened, or the one still waiting to.
+func (v *Voice) StopCut() {
+	v.turn.cutReplyAt.Store(0)
+	v.turn.realtime.forget()
+	v.turn.Cancel()
+}
+
 // LookHere says the answer being given put something on the screen, so it is not followed by
 // listening again, whose screen would cover it.
 func (v *Voice) LookHere() { v.turn.LookHere() }
