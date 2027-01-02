@@ -626,6 +626,8 @@ fi
 		if ! grep -q '^network={' $LOGDIR/wpa_supplicant.conf 2>/dev/null; then
 			down=0
 			pidof wpa_supplicant >/dev/null || t5_wifi_up $WIFI_MODULE $LOGDIR/wpa_supplicant.conf
+			# On another network all the same, such as a USB Ethernet adapter's: the clock needs it.
+			if ip route show default 2>/dev/null | grep -q default; then t5_clock_keep; fi
 			continue
 		fi
 		down=$((down+1))

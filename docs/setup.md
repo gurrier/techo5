@@ -4429,9 +4429,9 @@ don't have one here to test with.
 - Adapters with a Realtek RTL8152 or RTL8153, an ASIX AX88772 or AX88179, or one that is a standard CDC Ethernet
   device have a driver.
 - While an adapter is in, the USB console is off. Take it out and restart to get the console back.
-- With a Wi-Fi network saved, the Show still needs its Wi-Fi. While Wi-Fi is down, the Show stops the address client on
-  the adapter too, until the next restart, and restarts by itself after 15 minutes. With no Wi-Fi network saved, it does
-  neither.
+- Use it on a Show with no Wi-Fi network saved. With one saved, the two get in each other's way: either can lose its
+  address, and the Show still restarts by itself after 15 minutes without Wi-Fi.
+- The Show's firewall covers Wi-Fi only, not the adapter.
 
 The adapter is `eth0`. A few plain CDC Ethernet ones are `usb0`. Nothing asks for an address on it by itself. This
 `rc.local` does:
