@@ -9,6 +9,8 @@ import (
 	"unicode"
 	"unicode/utf16"
 	"unicode/utf8"
+
+	"github.com/HuskerMinion/techo5/echod/internal/component"
 )
 
 // Internet radio says what it plays inside the stream itself. A SHOUTcast or Icecast server asked for
@@ -19,6 +21,9 @@ import (
 
 // icyMostEvery is the largest gap between metadata blocks taken: servers send 8 or 16 KiB.
 const icyMostEvery = 1 << 20
+
+// icyTitleMost is how many characters of a StreamTitle are kept: a block has room for 4,000 bytes.
+const icyTitleMost = 250
 
 // icyReader is a stream's audio with its metadata blocks taken out, telling onTitle each StreamTitle
 // as it arrives.
@@ -73,7 +78,7 @@ func (c *icyReader) block() error {
 		return err
 	}
 	if t, ok := streamTitle(b); ok && c.onTitle != nil {
-		c.onTitle(t)
+		c.onTitle(component.FitTo(t, icyTitleMost))
 	}
 	return nil
 }

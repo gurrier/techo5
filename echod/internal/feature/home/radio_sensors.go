@@ -1,6 +1,10 @@
 package home
 
-import esphome "github.com/ygelfand/go-esphome-device"
+import (
+	esphome "github.com/ygelfand/go-esphome-device"
+
+	"github.com/HuskerMinion/techo5/echod/internal/component"
+)
 
 // What the radio is playing, as Home Assistant sensors: the station, and the artist and title when the
 // station's service says what is on. The device's media player cannot carry them, since ESPHome's
@@ -19,8 +23,8 @@ func (f *Feature) buildRadioSensors() {
 // showRadio puts m on the radio sensors, and has the now-playing sensors, which name the radio from the
 // same meta, look again (nowplaying_sensors.go).
 func (f *Feature) showRadio(m meta) {
-	f.radioStationTxt.Set(m.station)
-	f.radioArtistTxt.Set(m.now.Artist)
-	f.radioTitleTxt.Set(m.now.Title)
+	f.radioStationTxt.Set(component.Fit(m.station))
+	f.radioArtistTxt.Set(component.Fit(m.now.Artist))
+	f.radioTitleTxt.Set(component.Fit(m.now.Title))
 	f.pokeNowPlaying()
 }

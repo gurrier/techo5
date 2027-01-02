@@ -124,20 +124,42 @@ func (f *Feature) playingStation() string {
 	return chosen
 }
 
+// metaSongEvery is the least time between two looks at a song the stream names: a station decides how often
+// it sends one, and each is a line in the log and a state in Home Assistant.
+const metaSongEvery = 5 * time.Second
+
 // metaLoop follows the playing station.
 func (f *Feature) metaLoop(ctx context.Context) {
 	slog.Info("radio: following what plays")
 	tick := time.NewTicker(metaEvery)
 	defer tick.Stop()
 	// A station that names its songs in its stream says when the song changes.
-	defer listenSong(func(string) { f.pokeMeta() })()
+	songs := make(chan struct{}, 1)
+	defer listenSong(func(string) {
+		select {
+		case songs <- struct{}{}:
+		default:
+		}
+	})()
+	// Songs that come sooner wait, and the last of them is the one read.
+	hear := songs
+	var rest <-chan time.Time
 	for {
 		f.refreshMeta(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-f.metaPoke:
-		case <-tick.C:
+		for look := false; !look; {
+			select {
+			case <-ctx.Done():
+				return
+			case <-f.metaPoke:
+				look = true
+			case <-tick.C:
+				look = true
+			case <-hear:
+				look = true
+				hear, rest = nil, time.After(metaSongEvery)
+			case <-rest:
+				hear, rest = songs, nil
+			}
 		}
 	}
 }

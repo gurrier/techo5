@@ -2,8 +2,12 @@ package home
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/HuskerMinion/techo5/echod/internal/config"
 )
@@ -45,4 +49,45 @@ func TestAStationsSongComesFromItsStream(t *testing.T) {
 	if r := f.Radio(); r.Artist != "" || r.Title != "" {
 		t.Errorf("Radio() = artist %q, title %q for the station's bare name, want none", r.Artist, r.Title)
 	}
+}
+
+// A station that names a new song with every second of its stream is looked at every five seconds, and the
+// last name it gave is the one shown.
+func TestAStationCannotHurryTheSongLoop(t *testing.T) {
+	config.Use(filepath.Join(t.TempDir(), "state.json"))
+	setMetaMedia(t, func() (bool, bool) { return true, false }, func() bool { return true })
+	synctest.Test(t, func(t *testing.T) {
+		var looks, song atomic.Int64
+		oldSong, oldListen := mediaSong, listenSong
+		defer func() { mediaSong, listenSong = oldSong, oldListen }()
+		mediaSong = func() string { looks.Add(1); return fmt.Sprintf("Artist - Song %d", song.Load()) }
+		var tell func(string)
+		listenSong = func(fn func(string)) func() { tell = fn; return func() {} }
+
+		f := &Feature{metaPoke: make(chan struct{}, 2)}
+		f.buildRadioSensors()
+		f.urlName = "Station"
+		f.meta = meta{station: "Station"}
+		ctx, cancel := context.WithCancel(t.Context())
+		done := make(chan struct{})
+		go func() { f.metaLoop(ctx); close(done) }()
+		synctest.Wait()
+
+		looks.Store(0)
+		for range 100 { // ten seconds
+			song.Add(1)
+			tell("")
+			time.Sleep(100 * time.Millisecond)
+		}
+		if n := looks.Load(); n > 3 {
+			t.Errorf("looked %d times in ten seconds", n)
+		}
+		time.Sleep(metaSongEvery)
+		synctest.Wait()
+		if r := f.Radio(); r.Title != "Song 100" {
+			t.Errorf("title %q, want the last song named", r.Title)
+		}
+		cancel()
+		<-done
+	})
 }

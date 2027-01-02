@@ -6,9 +6,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"unicode/utf8"
 )
 
 // icyBlock is one metadata block naming title, padded to whole 16 bytes, length byte first.
@@ -160,5 +162,38 @@ func TestAPlaylistAddressPlaysItsStream(t *testing.T) {
 	}
 	if n := streamed.Load(); n != 1 {
 		t.Errorf("the stream the playlist names was fetched %d times, want 1", n)
+	}
+}
+
+// A block has room for 4,000 bytes, which is no title for a screen or for Home Assistant.
+func TestALongStreamTitleIsCut(t *testing.T) {
+	long := "StreamTitle='" + strings.Repeat("é", 1000) + "';"
+	long += strings.Repeat("\x00", (16-len(long)%16)%16)
+	var got string
+	r := withICY(strings.NewReader("a"+string([]byte{byte(len(long) / 16)})+long+"b"), "1", func(s string) { got = s })
+	if b, err := io.ReadAll(r); err != nil || string(b) != "ab" {
+		t.Fatalf("read %q, %v", b, err)
+	}
+	if n := utf8.RuneCountInString(got); n != icyTitleMost {
+		t.Errorf("%d characters of the title kept, want %d", n, icyTitleMost)
+	}
+}
+
+// What a playlist names can carry a login or a token, and the station refusing it says neither.
+func TestARefusedPlaylistEntryKeepsItsLoginToItself(t *testing.T) {
+	stream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) }))
+	t.Cleanup(stream.Close)
+	pls := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "audio/x-scpls")
+		io.WriteString(w, "[playlist]\nFile1=http://user:passwd@"+strings.TrimPrefix(stream.URL, "http://")+"/live?token=s3cret\n")
+	}))
+	t.Cleanup(pls.Close)
+	tr := liveStream(t).play(pls.URL+"/station.pls", false, nil, false)
+	waitDone(t, tr)
+	if tr.failed == nil || !strings.Contains(tr.failed.Error(), "403") {
+		t.Fatalf("failed as %v, want the 403", tr.failed)
+	}
+	if s := tr.failed.Error(); strings.Contains(s, "passwd") || strings.Contains(s, "s3cret") {
+		t.Errorf("the error names them: %s", s)
 	}
 }

@@ -872,7 +872,7 @@ func (m *Stream) runFrom(ctx context.Context, t *track, url string, hops int) er
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s: %s", url, resp.Status)
+		return fmt.Errorf("%s: %s", safeURL(url), resp.Status) // a playlist's entry is not the address safeErr is given
 	}
 
 	body := bufio.NewReaderSize(withICY(resp.Body, resp.Header.Get("icy-metaint"), func(s string) {
