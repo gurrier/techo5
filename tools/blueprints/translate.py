@@ -40,7 +40,7 @@ def translate(name, texts, shared, lang, used):
             used.add(english)
         if not at and english in texts:
             raise ValueError(f'{lang}: {name}: not in the English blueprint any more: {english!r}')
-        if len((english + 'x' + word).splitlines()) > 1:  # YAML ends a line at \r and U+2028 too
+        if len((english + 'x' + word + 'x').splitlines()) > 1:  # YAML ends a line at \r and U+2028 too
             raise ValueError(f'{lang}: {name}: a text has to be one line: {english!r}')
         if not word:
             continue
