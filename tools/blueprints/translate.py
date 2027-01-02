@@ -30,6 +30,8 @@ def find(english, src):
 
 
 def translate(name, texts, shared, lang, used):
+    if not re.fullmatch(r'\w+', name, re.A):
+        raise ValueError(f'{lang}: {name!r} is no blueprint\'s name')
     src = (ENGLISH / (name + '.yaml')).read_text(encoding='utf-8')
     spots = []
     for english, word in {**shared, **texts}.items():
@@ -38,7 +40,7 @@ def translate(name, texts, shared, lang, used):
             used.add(english)
         if not at and english in texts:
             raise ValueError(f'{lang}: {name}: not in the English blueprint any more: {english!r}')
-        if '\n' in english + word:
+        if len((english + 'x' + word).splitlines()) > 1:  # YAML ends a line at \r and U+2028 too
             raise ValueError(f'{lang}: {name}: a text has to be one line: {english!r}')
         if not word:
             continue
